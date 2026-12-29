@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Open a GitHub origin in the default browser.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s [-r directory]\n' "$(basename "$0")"
+}
+
+directory=$PWD
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -r|--directory)
+      [[ $# -ge 2 ]] || { printf 'Error: %s requires a directory.\n' "$1" >&2; exit 2; }
+      directory=$2
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+git -C "$directory" rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
+  printf 'Error: %s is not a Git repository.\n' "$directory" >&2
+  exit 1
+}
+
+remote=$(git -C "$directory" remote get-url origin) || {
+  printf 'Error: no origin remote is configured.\n' >&2
+  exit 1
+}
+
+case $remote in
+  git@github.com:*) url="https://github.com/${remote#git@github.com:}" ;;
+  ssh://git@github.com/*) url="https://github.com/${remote#ssh://git@github.com/}" ;;
+  https://github.com/*|http://github.com/*) url=$remote ;;
+  *)
+    printf 'Error: origin is not a GitHub remote: %s\n' "$remote" >&2
+    exit 1
+    ;;
+esac
+url=${url%.git}
+
+if command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "$url" >/dev/null 2>&1 &
+elif [[ -n ${BROWSER:-} ]]; then
+  "$BROWSER" "$url" >/dev/null 2>&1 &
+else
+  printf 'Error: no browser opener is available.\n' >&2
+  exit 1
+fi

@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Switch the theme of every application by moving one link.
+#
+# ~/.local/state/dotfiles/theme points to a folder in themes/. Applications
+# include their file from there, so no configuration file is ever edited.
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: ${0##*/} [menu]             choose from a list
+       ${0##*/} NAME               for example tokyo-night-dark
+       ${0##*/} toggle|dark|light  same theme, other mode
+       ${0##*/} list|current
+USAGE
+}
+
+# This command is a link into the repository; themes/ is at its root.
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+readonly THEMES=${self%/bin/system/*}/themes
+readonly LINK=$HOME/.local/state/dotfiles/theme
+
+current() {
+  [[ -d $LINK ]] || { printf 'No theme is set. Choose one from: %s list\n' "${0##*/}" >&2; return 1; }
+  basename -- "$(readlink -- "$LINK")"
+}
+
+list() { find "$THEMES" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
+
+# Link a file that the application only reads from a fixed place. A real file
+# is replaced only when it is an exact copy of one of our theme files.
+link_fixed() {
+  local target=$HOME/$1 name=$2 file
+  if [[ -e $target && ! -L $target ]]; then
+    for file in "$THEMES"/*/"$name"; do
+      cmp -s -- "$file" "$target" && { rm -- "$target"; break; }
+    done
+    [[ ! -e $target ]] || { printf 'Kept your own ~/%s; it does not follow the theme.\n' "$1" >&2; return 0; }
+  fi
+  mkdir -p -- "${target%/*}"
+  ln -sfn -- "$LINK/$name" "$target"
+}
+
+reload() {
+  # Alacritty watches its main file, so touch it.
+  touch -c -- "$HOME/.config/alacritty/alacritty.toml"
+  i3-msg reload || true
+  polybar-msg cmd restart || true
+  dunstctl reload || true
+  if tmux has-session; then tmux source-file "$HOME/.config/tmux/theme.conf" || true; fi
+  local mode=$1 socket
+  gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" || true
+  gsettings set org.gnome.desktop.interface gtk-theme "$([[ $mode == dark ]] && echo Adwaita-dark || echo Adwaita)" || true
+  for socket in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim*; do
+    if [[ -S $socket ]]; then
+      timeout 2s nvim --server "$socket" --remote-expr "execute('ThemeReload')" || true
+    fi
+  done
+}
+
+activate() {
+  local name=$1
+  [[ $name != */* && -d $THEMES/$name ]] || { printf 'Unknown theme: %s\n' "$name" >&2; exit 1; }
+  mkdir -p -- "${LINK%/*}"
+  ln -sfn -- "$THEMES/$name" "$LINK"
+  link_fixed .config/dunst/dunstrc.d/50-theme.conf dunst.conf
+  link_fixed .config/gtk-3.0/settings.ini gtk.ini
+  link_fixed .config/gtk-4.0/settings.ini gtk.ini
+  reload "${name##*-}" >/dev/null 2>&1
+  printf 'Theme: %s\n' "$name"
+}
+
+case ${1:-menu} in
+  list) list ;;
+  current) current ;;
+  menu)
+    # fzf-menu has the colours of the current theme; it comes with config/fzf.
+    if [[ -t 0 ]] && command -v fzf-menu >/dev/null; then name=$(list | fzf-menu --prompt='theme❯ ') || exit 0
+    elif [[ -t 0 ]] && command -v fzf >/dev/null; then name=$(list | fzf --prompt='theme❯ ') || exit 0
+    else name=$(list | rofi -dmenu -i -p Theme) || exit 0; fi
+    activate "$name"
+    ;;
+  toggle|dark|light)
+    name=$(current)
+    mode=$1
+    [[ $mode != toggle ]] || { [[ $name == *-dark ]] && mode=light || mode=dark; }
+    activate "${name%-*}-$mode"
+    ;;
+  -h|--help) usage ;;
+  -*) usage >&2; exit 2 ;;
+  *) activate "$1" ;;
+esac

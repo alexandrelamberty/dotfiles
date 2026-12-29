@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Play a video as desktop background using xwinwrap and mpv.
+# Usage: bg_video <video_path>
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+PIDFILE="/var/run/user/$UID/bg.pid"
+declare -a PIDs
+
+# Function to play video as desktop background
+_screen() {
+    xwinwrap -b -s -fs -st -sp -nf -ov -fdt \
+        -- mpv -wid WID \
+        --loop=inf \
+        --really-quiet --framedrop=vo \
+        --no-audio --panscan="1.0" \
+        "$2" &
+    PIDs+=($!)
+}
+
+# Function to display usage instructions
+usage() {
+    echo "Usage: $0 <video_path>"
+    echo "Play a video as desktop background using xwinwrap and mpv."
+    echo "Arguments:"
+    echo "  <video_path>: Path to the video file to be played"
+}
+
+# Check if no arguments provided or if the first argument is help
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+# Kill existing xwinwrap processes
+while read p; do
+    [[ $(ps -p "$p" -o comm=) == "xwinwrap" ]] && kill -9 "$p";
+done < "$PIDFILE"
+
+# Play video as desktop background
+_screen "$i" "$1"
+
+# Save PIDs to PIDFILE
+printf "%s\n" "${PIDs[@]}" > "$PIDFILE"

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Translate a string from one language to another using Google Translate.
+#
+# Usage: translate <source_language> <target_language> <text>
+#
+# Arguments:
+#   <source_language>: Source language code (e.g., en, fr, de)
+#   <target_language>: Target language code (e.g., en, fr, de)
+#   <text>: Text to translate
+#
+# Example:
+#   translate en fr "Hello, World!"
+#
+# Dependencies:
+#   curl: Command-line tool for transferring data with URLs
+#   jq: Command-line JSON processor
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Function to display usage instructions
+usage() {
+    echo "Usage: $0 <source_language> <target_language> <text>"
+    echo "Translate a string from a source language to a target language using Google Translate."
+    echo "Arguments:"
+    echo "  <source_language>: Source language code (e.g., en, fr, de)"
+    echo "  <target_language>: Target language code (e.g., en, fr, de)"
+    echo "  <text>: Text to translate"
+}
+
+# Check if help option requested or no arguments provided
+if [[ "$1" == "-h" || "$1" == "--help" || $# -eq 0 ]]; then
+    usage
+    exit 0
+fi
+
+SOURCE_LANGUAGE="$1"
+TRANSLATE_LANGUAGE="$2"
+TEXT="$3"
+CLIENT='Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.133 Safari/537.36'
+TEXT_ENCODED=$(echo -e "$TEXT" | sed -e "s/\ /+/g")
+API_URL="https://translate.googleapis.com/translate_a/single?client=gtx&sl=${SOURCE_LANGUAGE}&tl=${TRANSLATE_LANGUAGE}&dt=t&q="
+WEB_URL="https://translate.google.com/?hl=en&sl=$SOURCE_LANGUAGE&tl=$TRANSLATE_LANGUAGE&text=$TEXT_ENCODED&op=translate"
+REQUEST="$API_URL$TEXT_ENCODED"
+RESPONSE=$(curl -sA "${CLIENT}" "${REQUEST}")
+
+# Extract and print the translated text
+TRANSLATED_TEXT=$(echo "$RESPONSE" | jq -r '.[0][0][0]')
+echo "$TRANSLATED_TEXT"
+
+# Print the URL for manual verification
+echo "Translation URL: $WEB_URL"

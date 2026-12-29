@@ -1,0 +1,25 @@
+# Shared Git defaults managed by the dotfiles project.
+
+[user]
+	name = Alexandre Lamberty
+	# Refuse to commit without an email, instead of guessing one.
+	useConfigOnly = true
+
+# The email, which is private. Git ignores a missing file.
+[include]
+	path = ~/.config/secrets/git
+
+[pull]
+	rebase = false
+
+[init]
+	defaultBranch = master
+
+[merge]
+	tool = vimdiff
+
+[diff]
+	tool = vimdiff
+
+[difftool]
+	prompt = false

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Kill a Tmux session, selecting one through the FZF config when no name is supplied.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s [session]\n' "$(basename "$0")"
+}
+
+case ${1:-} in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+esac
+
+if [[ $# -gt 1 ]]; then
+  usage >&2
+  exit 2
+fi
+
+if [[ $# -eq 1 ]]; then
+  session=$1
+else
+  fzf_zsh="${FZF_ZSH:-$HOME/.fzf.zsh}"
+  [[ -r "$fzf_zsh" ]] || {
+    printf 'Error: FZF config not found: %s\n' "$fzf_zsh" >&2
+    exit 1
+  }
+  exec zsh -c 'source "$1"; fzf-tmux-kill-session' zsh "$fzf_zsh"
+fi
+
+[[ -n "$session" ]] || { usage >&2; exit 2; }
+
+# Tmux stores "." and ":" as "_". "=" asks for this exact name; without it,
+# Tmux would also close a session whose name only starts with it.
+tmux kill-session -t "=${session//[.:]/_}:"

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# List the i3 scratchpad windows, one per line: container id, tab, title.
+# A window that is shown at the moment is listed too. Windows grouped in one
+# container count as one, because i3 shows and hides them together.
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+  printf 'Usage: %s\n' "${0##*/}"
+  [[ $1 == -h || $1 == --help ]] && exit 0
+  exit 2
+fi
+
+i3-msg -t get_tree | jq -r '
+  .. | objects | select(.scratchpad_state? != null and .scratchpad_state != "none") |
+  [.. | objects | select(.window? != null)] | select(length > 0) |
+  "\(.[0].id)\t\(map(.name // "(no title)" | gsub("[\t\n]"; " ")) | join(", "))"
+'

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Remove stale package caches using the detected system package manager.
+
+set -euo pipefail
+
+if command -v paccache >/dev/null 2>&1; then
+  exec sudo paccache -rk2
+elif command -v apt >/dev/null 2>&1; then
+  sudo apt autoremove --purge
+  exec sudo apt clean
+elif command -v dnf >/dev/null 2>&1; then
+  exec sudo dnf autoremove
+else
+  printf 'Error: no supported package manager was found.\n' >&2
+  exit 1
+fi

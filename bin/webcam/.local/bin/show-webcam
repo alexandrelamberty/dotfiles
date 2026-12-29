@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Start a low-latency webcam preview and record its PID for webcam-stop.
+
+set -euo pipefail
+
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$UID}"
+pid_file="$runtime_dir/dotfiles-webcam.pid"
+mkdir -p "$runtime_dir"
+
+mpv av://v4l2:/dev/video0 \
+--profile=low-latency --untimed \
+--demuxer-lavf-o=video_size=320x240 \
+--geometry=320x240-20-20 \
+--video-aspect-override=4:3 \
+--no-hidpi-window-scale \
+    --window-scale=0.5 &
+
+printf '%s\n' "$!" > "$pid_file"

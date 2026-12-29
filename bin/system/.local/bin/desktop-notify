@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Notify the user with a desktop notification
+#
+# Usage:
+#   desktop-notify "Title" "Message" "Urgency"
+#
+# Dependencies:
+#   - notify-send
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2026 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+TITLE="${1:-System notification}"
+MESSAGE="${2:-Task completed}"
+URGENCY="${3:-normal}"
+
+UID_CURRENT="$(id -u)"
+
+export XDG_RUNTIME_DIR="/run/user/${UID_CURRENT}"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+
+# Only notify if the user's session bus exists.
+if [[ ! -S "${XDG_RUNTIME_DIR}/bus" ]]; then
+    exit 0
+fi
+
+notify-send \
+    --app-name="Homelab" \
+    --urgency="$URGENCY" \
+    --icon="dialog-information" \
+    "$TITLE" \
+    "$MESSAGE"

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Clone a GitHub repository over SSH.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s -r owner/repository\n' "$(basename "$0")"
+}
+
+repository=''
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -r|--repository)
+      [[ $# -ge 2 ]] || { printf 'Error: %s requires a repository.\n' "$1" >&2; exit 2; }
+      repository=$2
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+[[ $repository == */* ]] || { printf 'Error: use owner/repository.\n' >&2; exit 2; }
+exec git clone "git@github.com:$repository"

@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Choose an action of the project and run it: a Make target, a package.json
+# script or a Taskfile task. project-actions lists them.
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: ${0##*/}          choose an action and run it here
+       ${0##*/} --pane   run it in a Tmux pane below, which keeps the result
+       ${0##*/} --last   run the last action of this Tmux session again
+USAGE
+}
+
+# Actions with one of these words in the command ask first.
+readonly DANGEROUS='wipe|shutdown|poweroff|reboot|restore|reset|destroy|delete|remove|drop|purge|prune|uninstall'
+is_dangerous() { grep -qiE "(^|[^[:alpha:]])($DANGEROUS)([^[:alpha:]]|\$)" <<< "$1"; }
+
+# Print the state, the command and the folder of every action pane.
+action_panes() { tmux list-panes "$@" -F '#{pane_id} #{@action-state} #{@action-command}'; }
+
+# Run a command in a pane or a window. It starts this script with --exec there.
+start_in_tmux() {
+  local place=$1 command=$2 folder=$3 pane=
+  local -a run=(project-run --exec "$command")
+  tmux set-option @last-action "$command" \; set-option @last-action-folder "$folder"
+  if [[ $place == window ]]; then
+    tmux new-window -n "${command%% *}" -c "$folder" "${run[@]}"
+    return
+  fi
+  # Use the pane of a finished action again. One that still runs is left alone.
+  pane=$(action_panes | awk '$2 == "done" { print $1; exit }')
+  if [[ -n $pane ]]; then
+    tmux respawn-pane -k -t "$pane" -c "$folder" "${run[@]}" \; select-pane -t "$pane"
+  else
+    tmux split-window -v -l 30% -c "$folder" "${run[@]}"
+  fi
+}
+
+# In the new pane: run the command, say how it ended and wait.
+execute() {
+  local command=$1 status=0 started=$SECONDS seconds result
+  tmux set-option -p -t "$TMUX_PANE" @action-state running \; \
+    set-option -p -t "$TMUX_PANE" @action-command "$command" \; \
+    select-pane -t "$TMUX_PANE" -T "$command"
+  printf '\033[1m$ %s\033[0m\n' "$command"
+
+  # An interactive shell knows the programs that only your shell configuration
+  # adds, such as those of NVM. It takes the terminal for itself; with job control
+  # (set -m) this script gets it back. Ctrl-C stops the command, not this script.
+  set -m
+  trap : INT
+  # The last line keeps that shell in place of the command. Bash would skip the
+  # rest of this function if its own child were stopped by Ctrl-C.
+  "${SHELL:-bash}" -ic "$command"$'\nexit $?' || status=$?
+  seconds=$((SECONDS - started))
+  if [[ $status -eq 0 ]]; then result='Finished'; else result="Failed with status $status"; fi
+  printf '\n\033[1;%sm%s\033[0m after %s s. Press Enter to close.\n' "$([[ $status -eq 0 ]] && echo 32 || echo 31)" "$result" "$seconds"
+  tmux set-option -p -t "$TMUX_PANE" @action-state 'done'
+
+  if ((seconds > 10)) && ! is_visible; then
+    desktop-notify "$result" "$command" "$([[ $status -eq 0 ]] && echo normal || echo critical)" || true
+  fi
+  read -r _ || true
+}
+
+# Whether someone looks at this pane: its window is open in a focused terminal.
+is_visible() {
+  [[ $(tmux display-message -p -t "$TMUX_PANE" '#{window_active}') == 1 ]] \
+    && tmux list-clients -t "$(tmux display-message -p -t "$TMUX_PANE" '#{session_id}')" -F '#{client_flags}' | grep -q focused
+}
+
+run_last() {
+  local command folder
+  command=$(tmux show-option -qv @last-action)
+  folder=$(tmux show-option -qv @last-action-folder)
+  if [[ -z $command ]]; then
+    tmux display-message 'No project action was run in this session yet'
+  elif is_dangerous "$command"; then
+    tmux display-message "\"$command\" asks for a confirmation: choose it from the list"
+  elif action_panes -s | awk -v command="$command" '$2 == "running" { sub(/^[^ ]+ [^ ]+ /, ""); if ($0 == command) found = 1 } END { exit !found }'; then
+    tmux display-message "\"$command\" is still running"
+  else
+    start_in_tmux pane "$command" "$folder"
+  fi
+}
+
+in_pane=false
+case ${1:-} in
+  '') ;;
+  --pane) in_pane=true ;;
+  --last) run_last; exit ;;
+  --exec) execute "$2"; exit ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+[[ $in_pane == false || -n ${TMUX:-} ]] || { printf 'Error: --pane needs Tmux.\n' >&2; exit 1; }
+
+fzf_zsh="${FZF_ZSH:-$HOME/.fzf.zsh}"
+[[ -r $fzf_zsh ]] || { printf 'Error: FZF config not found: %s\n' "$fzf_zsh" >&2; exit 1; }
+
+# The list prints the key that closed it, then the chosen line.
+choice=$(FZF_PROJECT_PANE=$in_pane zsh -c 'source "$1"; fzf-project-action' zsh "$fzf_zsh")
+key=$(head -n 1 <<< "$choice")
+IFS=$'\t' read -r tool name folder < <(tail -n 1 <<< "$choice")
+
+case $tool in
+  make|task) command="$tool $(printf '%q' "$name")" ;;
+  *) command="$tool run $(printf '%q' "$name")" ;;
+esac
+if [[ $key == alt-e ]]; then
+  read -r -e -i "$command " -p '$ ' command
+  command=${command%"${command##*[![:space:]]}"}
+  [[ -n $command ]] || exit 0
+fi
+if is_dangerous "$command"; then
+  read -r -p "Run \"$command\" in ${folder/#"$HOME"/\~}? [y/N] " answer
+  [[ $answer == [Yy] ]] || exit 0
+fi
+
+if [[ $in_pane == true ]]; then
+  start_in_tmux "$([[ $key == alt-enter ]] && echo window || echo pane)" "$command" "$folder"
+else
+  cd -- "$folder"
+  exec bash -c "$command"
+fi

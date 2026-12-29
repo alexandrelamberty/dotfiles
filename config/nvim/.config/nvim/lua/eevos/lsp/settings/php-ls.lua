@@ -1,0 +1,1 @@
+return { filetypes = { "php", "php3", "php4", "php5", "php7" } }

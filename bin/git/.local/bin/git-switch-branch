@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Interactively switch to a Git branch through the FZF config.
+
+set -euo pipefail
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  printf 'Usage: %s\n' "$(basename "$0")"
+  exit 0
+fi
+
+if [[ $# -ne 0 ]]; then
+  printf 'Error: this command does not accept arguments.\n' >&2
+  exit 2
+fi
+
+fzf_zsh="${FZF_ZSH:-$HOME/.fzf.zsh}"
+[[ -r "$fzf_zsh" ]] || {
+  printf 'Error: FZF config not found: %s\n' "$fzf_zsh" >&2
+  exit 1
+}
+
+exec zsh -c 'source "$1"; fzf-git-branch' zsh "$fzf_zsh"

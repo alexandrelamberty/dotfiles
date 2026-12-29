@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Stream the webcam over UDP.
+# Usage: stream-webcam ADDRESS:PORT, such as 192.0.2.10:35001
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+set -euo pipefail
+
+main() {
+  [[ $# -eq 1 && $1 == *:* ]] || { printf 'Usage: %s ADDRESS:PORT\n' "${0##*/}" >&2; exit 2; }
+  ffmpeg -loglevel error -f v4l2 -i /dev/video0 -vcodec libx264 -preset ultrafast -tune zerolatency -thread_type slice -slices 1 -intra-refresh 1 -r 30 -g 60 -s 800x600 -aspect 4:3 -acodec aac -ar 44100 -b:v 2.5M -minrate:v 900k -maxrate:v 2.5M -bufsize:v 5M -b:a 128K -pix_fmt yuv420p -f mpegts "udp://$1?pkt_size=1316"
+}
+
+main "$@"

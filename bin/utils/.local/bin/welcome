@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Show a short terminal welcome screen, then leave an interactive shell open.
+
+set -euo pipefail
+
+clear
+printf '\033[1;34m============================================\033[0m\n'
+printf '         Welcome back %s  (%s)\n' "$(id -un)" "$(hostname)"
+printf '\033[1;34m============================================\033[0m\n'
+printf '\033[0;32m• Date:\033[0m       %s\n' "$(date)"
+printf '\033[0;32m• Uptime:\033[0m     %s\n' "$(uptime -p)"
+printf '\033[0;32m• Kernel:\033[0m     %s\n' "$(uname -sr)"
+printf '\033[0;32m• Shell:\033[0m      %s\n\n' "${SHELL:-/bin/sh}"
+printf '\033[0;33mPress Mod+F1 for the list of keys\033[0m\n'
+
+exec "${SHELL:-/bin/sh}"

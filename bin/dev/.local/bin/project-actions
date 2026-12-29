@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# List the actions of a project, one per line: tool, name, description, folder.
+#
+# Reads Make targets, package.json scripts and Taskfile tasks, from the current
+# folder up to the top of the Git repository. Make and Task read their own files,
+# so what they include is listed too. As with Tab completion of make, a Makefile
+# may run its $(shell ...) lines while it is read.
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+  printf 'Usage: %s\n' "${0##*/}"
+  printf 'Set NPM_BIN to choose the package manager; the lock file decides otherwise.\n'
+  [[ $1 == -h || $1 == --help ]] && exit 0
+  exit 2
+fi
+
+warn() { printf '%s\n' "$1" >&2; }
+
+# Print "name<tab>description" lines as actions of one tool in one folder.
+rows() {
+  local tool=$1 folder=$2 name description
+  while IFS=$'\t' read -r name description; do
+    [[ -z $name ]] || printf '%s\t%s\t%s\t%s\n' "$tool" "$name" "$description" "$folder"
+  done
+}
+
+make_actions() {
+  local folder=$1 database targets
+  [[ -f $folder/GNUmakefile || -f $folder/makefile || -f $folder/Makefile ]] || return 0
+  command -v make >/dev/null || { warn "make is not installed: $folder"; return 0; }
+
+  # -p prints all rules, and the target ":" builds nothing. Make ends with an
+  # error because of it, so its result says nothing.
+  database=$(LC_ALL=C timeout 5 make -C "$folder" --no-print-directory -npqRr : 2>/dev/null) || true
+  targets=$(awk '
+    /^# Files$/ { files = 1 }
+    !files { next }
+    /^# Not a target/ { getline; next }
+    /^[[:alnum:]_][[:alnum:]_.\/+@-]*:/ {
+      sub(/:.*/, "")
+      if ($0 !~ /^(GNU)?[Mm]akefile$/) print
+    }
+  ' <<< "$database" | sort -u)
+  [[ -n $targets ]] || { warn "No targets found in the Makefile of $folder"; return 0; }
+
+  # A description is the text after "##" on the line of the target.
+  local -a files
+  read -ra files < <(sed -n 's/^MAKEFILE_LIST := *//p' <<< "$database") || true
+  (cd "$folder" && awk -F '\t' '
+    FNR == NR { names[++count] = $0; next }
+    /^[^[:space:]#][^=]*:.*##/ {
+      name = $0; sub(/[[:space:]]*:.*/, "", name)
+      text = $0; sub(/^[^#]*##[[:space:]]*/, "", text)
+      gsub(/\t/, " ", text)
+      split(name, parts, /[[:space:]]+/)
+      for (i in parts) if (!(parts[i] in about)) about[parts[i]] = text
+    }
+    END { for (i = 1; i <= count; i++) print names[i] "\t" about[names[i]] }
+  ' - "${files[@]}" 2>/dev/null <<< "$targets") | rows make "$folder"
+}
+
+package_manager() {
+  local folder=$1
+  if [[ -n ${NPM_BIN:-} ]]; then printf '%s' "$NPM_BIN"; return; fi
+  while :; do
+    if [[ -f $folder/pnpm-lock.yaml ]]; then printf pnpm; return; fi
+    if [[ -f $folder/yarn.lock ]]; then printf yarn; return; fi
+    if [[ -f $folder/bun.lock || -f $folder/bun.lockb ]]; then printf bun; return; fi
+    if [[ -f $folder/package-lock.json || $folder == "$top" || $folder == / ]]; then printf npm; return; fi
+    folder=$(dirname -- "$folder")
+  done
+}
+
+script_actions() {
+  local folder=$1
+  [[ -f $folder/package.json ]] || return 0
+  command -v jq >/dev/null || { warn 'jq is needed to read package.json.'; return 0; }
+  { jq -r '.scripts // {} | to_entries[] | [.key, .value] | @tsv' "$folder/package.json" 2>/dev/null \
+      || warn "Could not read $folder/package.json"; } | rows "$(package_manager "$folder")" "$folder"
+}
+
+task_actions() {
+  local folder=$1 found
+  found=$(compgen -G "$folder/[Tt]askfile*.y*ml") || return 0
+  [[ -n $found ]] || return 0
+  command -v task >/dev/null || { warn "This project has a Taskfile, but task is not installed."; return 0; }
+  { task --dir "$folder" --list-all --json 2>/dev/null | jq -r '.tasks[] | [.name, .desc] | @tsv' \
+      || warn "Could not read the Taskfile of $folder"; } | rows task "$folder"
+}
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$PWD
+folder=$(pwd -P)
+while :; do
+  make_actions "$folder"
+  script_actions "$folder"
+  task_actions "$folder"
+  [[ $folder != "$top" && $folder != / ]] || break
+  folder=$(dirname -- "$folder")
+done

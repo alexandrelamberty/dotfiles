@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Dunst rule hook. Arguments: appname summary body icon urgency.
+
+set -euo pipefail
+
+appname=${DUNST_APP_NAME:-${1:-}}
+summary=${DUNST_SUMMARY:-${2:-}}
+body=${DUNST_BODY:-${3:-}}
+icon=${DUNST_ICON_PATH:-${4:-}}
+urgency=${DUNST_URGENCY:-${5:-NORMAL}}
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dunst"
+log_file="$state_dir/notifications.log"
+
+mkdir -p "$state_dir"
+
+printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$(date --iso-8601=seconds)" "$urgency" "$appname" "$summary" "$body" "$icon" >> "$log_file"
+
+case "$appname:$summary" in
+    *volume*:*|pulseaudio:*|*:brightness*)
+        exit 0
+        ;;
+esac
+
+"$script_dir/notification-sound" "$urgency" "$appname" "$summary" "$body" &

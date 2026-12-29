@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Take a screenshot
+#
+# Script that takes a screenshot using maim.
+# 
+# Usage: ./screenshot
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Function to display usage instructions
+usage() {
+	echo "screenshot - Take a screenshot"
+	echo "Usage: screenshot"
+}
+
+# Check if help option requested
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+	usage
+	exit 0
+fi
+
+dir="$(xdg-user-dir PICTURES)"
+echo "$dir"
+format=$(date +%d-%m-%y-%H:%M:%S)
+fn="screenshot_${format}.png"
+maim "$dir/$fn"

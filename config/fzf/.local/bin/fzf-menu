@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+# FZF with the options of ~/.config/fzf and the colours of the current theme.
+# For scripts and Tmux popups, which do not start from a configured shell.
+
+source "$HOME/.config/fzf/core/helpers.zsh"
+source "$HOME/.config/fzf/core/env.zsh"
+[[ ! -r "$HOME/.local/state/dotfiles/theme/fzf.zsh" ]] || source "$HOME/.local/state/dotfiles/theme/fzf.zsh"
+fzf --height=100% "$@"
+code=$?
+# Enter without a match is the same as leaving the list.
+(( code == 1 )) && code=130
+exit $code

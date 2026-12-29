@@ -1,0 +1,25 @@
+# Colors (Tokyo Night Day)
+
+[colors.primary]
+background = '#E1E2E7'
+foreground = '#3760BF'
+
+[colors.normal]
+black   = '#0F0F14'
+red     = '#8C4351'
+green   = '#33635C'
+yellow  = '#8F5E15'
+blue    = '#34548A'
+magenta = '#5A4A78'
+cyan    = '#0F4B6E'
+white   = '#828594'
+
+[colors.bright]
+black   = '#4C505E'
+red     = '#A84C58'
+green   = '#3D7A70'
+yellow  = '#A06A19'
+blue    = '#3B61A2'
+magenta = '#6E5B91'
+cyan    = '#166082'
+white   = '#E9E9EC'

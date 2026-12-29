@@ -1,0 +1,21 @@
+# Git ignore file
+
+plugin/
+dein
+tags*
+.netrwhist
+pythonpath.vim
+nodepath.vim
+autoload/plugged/*
+vimspector-config/gadgets/*
+paths.vim
+session
+wiki/
+pack/
+utils/java/*
+lua-language-server/
+eclipse.jdt.ls/
+.language-servers/
+.debuggers/
+spell/
+wget-log

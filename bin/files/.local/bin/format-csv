@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# CSV Formatting Script
+
+# This script formats a CSV (Comma-Separated Values) file for easy reading. 
+# It uses the 'column' command to align columns and then pipes the output to 'less'
+# for pagination and navigation. 
+# 
+# Usage: csv <file>
+#
+# Arguments:
+#   - <file> (required) : Path to the CSV file to be formatted.
+#
+# Examples:
+#   csv example.csv
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Function to display usage instructions
+usage() {
+    echo "Format a CSV file for easy reading."
+		echo 
+    echo "Usage: $(basename "$0") <file>"
+		echo
+		echo "Arguments:"
+		echo "  - <file> (required) : Path to the CSV file to be formatted."
+		echo
+		echo "Examples:"
+		echo "  csv example.csv"
+}
+
+# Check if help option requested
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+# Check if file argument provided
+if [[ $# -eq 0 ]]; then
+    echo "Error: File argument is missing." >&2
+    usage
+    exit 1
+fi
+
+# Format the CSV file for easy reading using column and less
+sed "1d" < "$1" | column -s, -t  | less -#2 -N -S

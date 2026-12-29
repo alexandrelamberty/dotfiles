@@ -1,0 +1,5 @@
+# Links to Steam's own absolute icon paths; Stow refuses absolute links.
+steam\.png
+steam_tray_mono\.png
+^/README.*
+^/\.git$

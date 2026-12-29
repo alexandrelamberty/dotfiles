@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# List the names of the Tmux sessions, without the scratch session of prefix t.
+# Prints nothing when Tmux is not running.
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+  printf 'Usage: %s\n' "${0##*/}"
+  [[ $1 == -h || $1 == --help ]] && exit 0
+  exit 2
+fi
+
+tmux list-sessions -f '#{!=:#{session_name},scratch}' -F '#{session_name}' 2>/dev/null || true

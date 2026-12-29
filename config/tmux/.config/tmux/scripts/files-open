@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Select files in the current directory and open each one in a new Tmux pane.
+# The FZF configuration says which folders are left out.
+
+set -euo pipefail
+
+files=$(fzf-menu --multi --prompt='files❯ ' --header='TAB marks several files' --preview='fzf-preview {}') || exit
+while IFS= read -r file; do
+  tmux split-window -d -c "$PWD" nvim -- "$file"
+done <<< "$files"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Convert one video file to an MP4 file alongside the source file.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s <input-file>\n' "${0##*/}"
+}
+
+[[ $# -eq 1 ]] || { usage >&2; exit 2; }
+command -v ffmpeg >/dev/null 2>&1 || {
+  printf 'Error: ffmpeg is required.\n' >&2
+  exit 1
+}
+
+input=$1
+[[ -f $input ]] || {
+  printf 'Error: input file not found: %s\n' "$input" >&2
+  exit 1
+}
+
+output="${input%.*}-converted.mp4"
+exec ffmpeg -i "$input" "$output"

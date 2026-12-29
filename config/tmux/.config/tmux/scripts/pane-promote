@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Promote a pane to the main left or right position in its Tmux window.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s <left|right> <pane-id>\n' "${0##*/}"
+}
+
+[[ $# -eq 2 ]] || { usage >&2; exit 2; }
+
+side=$1
+current_pane=$2
+
+case $side in
+  left) layout=main-vertical ;;
+  right) layout=main-vertical-mirrored ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+first_pane="$(tmux list-panes -t "$current_pane" -F '#{pane_index} #{pane_id}' | sort -n | sed -n '1s/^[^[:space:]]*[[:space:]]*//p')"
+[[ -n $first_pane ]] || {
+  printf 'Error: could not determine the first pane.\n' >&2
+  exit 1
+}
+
+if [[ $current_pane != "$first_pane" ]]; then
+  tmux swap-pane -d -s "$current_pane" -t "$first_pane"
+fi
+
+tmux select-layout -t "$current_pane" "$layout"
+tmux select-pane -t "$current_pane"
+tmux display-message "Pane promoted to the main $side position"

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Search file contents with ripgrep and open the selected result in Neovim.
+
+set -euo pipefail
+
+query=${1:-}
+if [[ $query == --help || $query == -h ]]; then
+  printf 'Usage: %s [query]\n' "${0##*/}"
+  exit 0
+fi
+
+command -v rg >/dev/null 2>&1 || { printf 'Error: ripgrep is required.\n' >&2; exit 1; }
+command -v fzf >/dev/null 2>&1 || { printf 'Error: fzf is required.\n' >&2; exit 1; }
+command -v nvim >/dev/null 2>&1 || { printf 'Error: Neovim is required.\n' >&2; exit 1; }
+
+if [[ -z $query ]]; then
+  read -r -p 'Search query: ' query
+fi
+[[ -n $query ]] || exit 0
+
+# Debian names the bat command batcat.
+bat=bat
+command -v bat >/dev/null 2>&1 || bat=batcat
+
+selection="$(rg --line-number --no-heading --color=never -- "$query" \
+  | fzf --delimiter=: --preview="$bat --color=always --highlight-line {2} {1} 2>/dev/null || sed -n '1,200p' {1}")" || exit 0
+
+file=${selection%%:*}
+remainder=${selection#*:}
+line=${remainder%%:*}
+[[ -f $file && $line =~ ^[0-9]+$ ]] || exit 1
+exec nvim "+$line" "$file"

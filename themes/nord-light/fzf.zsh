@@ -1,0 +1,1 @@
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:-} --color=bg:#eceff4,bg+:#e5e9f0,fg:#2e3440,fg+:#2e3440,hl:#5e81ac,hl+:#5e81ac,header:#687487,pointer:#5e81ac,marker:#a3be8c,spinner:#5e81ac,info:#687487,border:#687487"

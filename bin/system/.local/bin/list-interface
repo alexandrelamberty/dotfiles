@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# List ip a.
+# 
+# Script that list available network interfaces and their ip addresses.<
+#
+# Dependencies:
+#   
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+#!/bin/bash
+
+#!/bin/bash
+
+printf "%-12s %-6s %-17s %-18s %s\n" "INTERFACE" "STATE" "MAC" "IPv4" "IPv6"
+printf "%-12s %-6s %-17s %-18s %s\n" "---------" "-----" "-----------------" "-----------------" "-----------------"
+
+for iface in $(ls /sys/class/net); do
+  state=$(cat /sys/class/net/$iface/operstate)
+  mac=$(cat /sys/class/net/$iface/address)
+
+  ipv4=$(ip -4 -o addr show "$iface" | awk '{print $4}' | tr '\n' ',' | sed 's/,$//')
+  ipv6=$(ip -6 -o addr show "$iface" | awk '!/fe80/ {print $4}' | tr '\n' ',' | sed 's/,$//')
+
+  printf "%-12s %-6s %-17s %-18s %s\n" \
+    "$iface" "$state" "$mac" "${ipv4:--}" "${ipv6:--}"
+done

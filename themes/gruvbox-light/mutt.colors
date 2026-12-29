@@ -1,0 +1,7 @@
+color normal #3c3836 default
+color indicator #458588 #fbf1c7
+color status #458588 #fbf1c7
+color error #9d0006 default
+color message #79740e default
+color index #3c3836 default
+color index_subject #458588 default

@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Take pictures of the real configuration on a virtual screen, with a home
+# folder, a project and hardware values that are made up. Nothing here reads or
+# changes the desktop in use.
+#
+# Usage: desktop THEME FOLDER [PICTURE...]
+
+set -euo pipefail
+
+[[ $# -ge 2 ]] || { sed -n '2,7s/^# \?//p' "$0"; exit 2; }
+theme=$1 out=$(realpath -- "$2")
+shift 2
+pictures=${*:-desktop rofi tmux fzf files}
+
+demo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+root=${demo%/docs/demo}
+real_home=$HOME
+work=$(mktemp -d)
+
+# Only what this script started, because the real desktop runs the same programs.
+pids=()
+cleanup() {
+  trap - EXIT
+  TMUX_TMPDIR=$work/run tmux kill-server 2>/dev/null || true
+  ((${#pids[@]} == 0)) || kill "${pids[@]}" 2>/dev/null || true
+  wait 2>/dev/null || true
+  # A program that just ended may still write its last file.
+  rm -rf -- "$work" 2>/dev/null || { sleep 1; rm -rf -- "$work"; }
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+# A HOME, linked by the installer as on a real machine ------------------------
+
+unset TMUX I3SOCK SWAYSOCK WAYLAND_DISPLAY ZDOTDIR SSH_CONNECTION MONITOR
+unset "${!XDG_@}"
+export HOME=$work/home XDG_RUNTIME_DIR=$work/run TMUX_TMPDIR=$work/run
+export PATH=$HOME/.local/bin:$PATH SHELL TERMINAL=alacritty LANG=C.UTF-8
+export LIBGL_ALWAYS_SOFTWARE=1 GIT_PAGER=cat
+SHELL=$(command -v zsh)
+mkdir -p "$HOME/.local/state/dotfiles" "$HOME/.local/share" "$HOME/projects"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+ln -s "$root/themes/$theme" "$HOME/.local/state/dotfiles/theme"
+"$root/install.sh" "$demo/profile" >/dev/null
+fc-cache -f
+
+# A copy of the plugins on this machine, because the programs may write there
+for name in nvim/lazy nvim/site zsh/plugins; do
+  [[ -d $real_home/.local/share/$name ]] || continue
+  mkdir -p "$HOME/.local/share/${name%/*}"
+  cp -r --reflink=auto -- "$real_home/.local/share/$name" "$HOME/.local/share/$name"
+done
+
+# Replace a link by a file of our own, so that the repository stays as it is.
+own() {
+  local file=$HOME/$1
+  [[ ! -L $file ]] || cp --remove-destination -- "$(readlink -f -- "$file")" "$file"
+}
+command_says() {
+  local file=$HOME/.local/bin/$1
+  rm -f -- "$file"
+  printf '#!/bin/sh\n%s\n' "$2" > "$file"
+  chmod +x "$file"
+}
+
+# No programs at the start, such as the lock screen.
+rm -- "$HOME/.config/i3/exec.conf"
+: > "$HOME/.config/i3/exec.conf"
+own .config/nvim/lazy-lock.json
+cp -- "$demo/ranger-owner.py" "$HOME/.config/ranger/plugins/"
+
+# Values of a made-up machine. 192.0.2.10 is an address for examples.
+own .config/polybar/modules/internal/modules.ini
+python3 "$demo/fixed-modules.py" "$HOME/.config/polybar/modules/internal/modules.ini"
+command_says system-update 'echo 12'
+command_says scratch-list 'echo Notes'
+for name in tor-status vpn-status screen-record-status microphone-status; do
+  command_says "$name" :
+done
+command_says notification-paused 'exit 1'
+# Neovim checks the project with ESLint, and stops at a message without it.
+command_says eslint 'echo "[]"'
+
+project=$HOME/projects/shop
+cp -r -- "$demo/project" "$project"
+export GIT_AUTHOR_NAME=Demo GIT_AUTHOR_EMAIL=demo@example.org
+export GIT_COMMITTER_NAME=Demo GIT_COMMITTER_EMAIL=demo@example.org
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_DATE='2026-01-05T10:00:00Z' GIT_COMMITTER_DATE='2026-01-05T10:00:00Z'
+git -C "$project" init -q -b master
+commit() { git -C "$project" add -- "${@:2}"; git -C "$project" commit -qm "$1"; }
+commit 'feat(catalogue): add the types' src/catalogue README.md
+commit 'feat(cart): add the total' src/cart/total.ts package.json Makefile
+commit 'feat(cart): add a discount' src/cart/discount.ts
+commit 'test(cart): cover an empty cart' .
+find "$project" -exec touch -d '2026-01-05 10:00' {} +
+
+# The desktop -------------------------------------------------------------------
+
+start() { "$@" >>"$work/log" 2>&1 & pids+=($!); }
+
+exec {fd}<> <(:)
+Xvfb -displayfd "$fd" -screen 0 1280x720x24 -nolisten tcp >>"$work/log" 2>&1 &
+pids+=($!)
+read -r -t 10 -u "$fd" number || { cat "$work/log" >&2; exit 1; }
+export DISPLAY=:$number
+
+start i3
+for ((try = 0; try < 50; try++)); do i3-msg -t get_version >/dev/null 2>&1 && break; sleep 0.1; done
+start polybar -r top
+start polybar -r bottom
+
+# Wait until a new window is there, and give its program time to draw.
+terminal() {
+  local before
+  before=$(windows)
+  start alacritty -o window.opacity=1.0 -o "font.size=${size:-10.5}" --working-directory "$project" "$@"
+  for ((try = 0; try < 100 && $(windows) <= before; try++)); do sleep 0.1; done
+  sleep "${draw:-1.5}"
+}
+windows() { i3-msg -t get_tree | jq '[.. | objects | select(.window? != null)] | length'; }
+key() { xdotool key --delay 120 "$@"; sleep "${draw:-1.2}"; }
+picture() { maim -u "$out/$1.png"; }
+clear_desktop() {
+  tmux kill-server 2>/dev/null || true
+  i3-msg -q '[class="Alacritty"] kill' || true
+  for ((try = 0; try < 50 && $(windows) > 2; try++)); do sleep 0.1; done
+}
+session() {
+  tmux new-session -d -s shop -n editor -x 80 -y 40 -c "$project"
+  tmux new-window -d -t shop: -n server -c "$project"
+  tmux new-window -d -t shop: -n logs -c "$project"
+  tmux new-session -d -s notes -c "$HOME"
+  # The title has the name of the machine.
+  tmux set-option -g set-titles off
+}
+in_pane() { tmux send-keys -t "shop:editor.$1" "$2" Enter; }
+bat=$(command -v batcat || command -v bat)
+ranger=(ranger --cmd='set hostname_in_titlebar false' --cmd='set tilde_in_titlebar true' --cmd='set display_free_space_in_status_bar false')
+
+# Without the part of Mason that installs missing language servers
+nvim=(nvim --cmd 'lua package.preload["mason-lspconfig"] = function() return { setup = function() end } end')
+
+work_layout() {
+  clear_desktop
+  session
+  terminal -e tmux attach -t shop
+  i3-msg -q split h
+  terminal -e "${ranger[@]}" --selectfile=src/cart/total.ts
+  i3-msg -q split v
+  terminal
+  key alt+space
+  in_pane 1 "clear; ${bat##*/} --style=numbers --theme=ansi --paging=never src/cart/total.ts"
+  tmux split-window -v -l 35% -t shop:editor -c "$project"
+  sleep 1
+  in_pane 2 'clear; git log --oneline'
+  sleep 1
+}
+
+for name in $pictures; do
+  case $name in
+    desktop) work_layout ;;
+    rofi)
+      [[ $pictures == *desktop*rofi* ]] || work_layout
+      start rofi -show system
+      sleep 1.5
+      ;;
+    tmux)
+      clear_desktop
+      session
+      size=12 terminal -e tmux attach -t shop
+      in_pane 1 'clear; git log --oneline'
+      key ctrl+space ctrl+r
+      sleep 1
+      ;;
+    fzf)
+      clear_desktop
+      size=12 terminal
+      key ctrl+t
+      xdotool type --delay 60 total
+      sleep 1.5
+      ;;
+    files)
+      clear_desktop
+      draw=4 terminal -e "${nvim[@]}" src/cart/total.ts
+      i3-msg -q split h
+      terminal -e "${ranger[@]}" --selectfile=src/cart/total.ts
+      i3-msg -q focus left
+      i3-msg -q resize grow width 10 px or 14 ppt
+      key Escape
+      key space e
+      sleep 1
+      ;;
+    *) printf 'Unknown picture: %s\n' "$name" >&2; exit 2 ;;
+  esac
+  picture "$name"
+  [[ $name != rofi ]] || key Escape
+done

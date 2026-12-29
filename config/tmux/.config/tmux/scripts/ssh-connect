@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Select an SSH host and open it in a new Tmux window.
+
+set -euo pipefail
+
+hosts=$(ssh-list-hosts)
+[[ -n $hosts ]] || {
+  printf 'Error: no hosts in ~/.ssh/config.\n' >&2
+  exit 1
+}
+
+host=$(fzf-menu --prompt='ssh❯ ' --header='Opens in a new window' <<< "$hosts") || exit
+
+# SSH ends with 255 when the connection fails. Keep that message on the screen.
+# shellcheck disable=SC2016
+tmux new-window -n "$host" sh -c '
+  ssh -- "$1"
+  [ $? -ne 255 ] || { printf "\nPress Enter to close. "; read -r _; }
+' sh "$host"

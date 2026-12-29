@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+command -v i3-resurrect >/dev/null 2>&1 || { printf 'i3-resurrect is not installed. Install it with pipx install i3-resurrect.\n' >&2; exit 1; }
+exec i3-resurrect save -d "${XDG_STATE_HOME:-$HOME/.local/state}/i3-resurrect" "$@"

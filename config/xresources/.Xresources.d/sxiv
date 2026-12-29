@@ -1,0 +1,3 @@
+! sxiv/X11 image viewer defaults.
+Sxiv.window.background: #1e1e2e
+Sxiv.window.foreground: #cdd6f4

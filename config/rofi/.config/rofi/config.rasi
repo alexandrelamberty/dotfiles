@@ -1,0 +1,11 @@
+@theme "eevos"
+
+configuration {
+    // `modes` registers modes that can be opened or switched to with Ctrl+Tab.
+    modes: "drun,window,ssh,links:~/.config/rofi/modes/links.sh,system:~/.config/rofi/modes/system.sh,tmux:~/.config/rofi/modes/tmux.sh,bluetooth:~/.config/rofi/modes/bluetooth.sh,notifications:~/.config/rofi/modes/notifications.sh,keys:~/.config/rofi/modes/keys.sh";
+    terminal: "alacritty";
+    // List the hosts of ~/.ssh/config, like the other SSH menus.
+    parse-known-hosts: false;
+    show-icons: true;
+    matching: "fuzzy";
+}

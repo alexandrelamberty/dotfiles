@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Take a break
+#
+# This script uses the notify-send and play command to send a notification and
+# a sound.
+#
+# Usage: takebreak
+#
+# Dependencies:
+#   - notify-send: A notification daemon
+#   - play: A sound player
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+#eval "export $(egrep -z DBUS_SESSION_BUS_ADDRESS /proc/$(pgrep -u $LOGNAME gnome-session)/environ)";
+#export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+#TODO: Move to ~/.locale./share/sounds
+sound="/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
+/usr/bin/notify-send "Take a Break!" "You've done great!"
+play $sound > /dev/null 

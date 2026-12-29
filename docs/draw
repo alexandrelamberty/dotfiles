@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Write docs/keys.md and draw docs/images from the configuration files.
+#
+# Usage: docs/draw keys     write the page with all keys
+#        docs/draw check    fail if that page is out of date
+#        docs/draw images   draw the pictures of the README (about 2 minutes)
+
+set -euo pipefail
+
+usage() { sed -n '4,6s/^# //p' "$0"; }
+
+readonly THEME=tokyo-night-dark
+readonly THEMES=(catppuccin-dark gruvbox-dark nord-dark tokyo-night-dark one-dark-pro-light solarized-light)
+
+docs=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# Python must not leave its cache in the repository.
+export PYTHONDONTWRITEBYTECODE=1
+
+images() {
+  local missing=() command browser='' work page name height
+  for command in Xvfb alacritty fzf i3 jq maim nvim pngquant polybar python3 ranger rofi stow tmux xdotool zsh; do
+    command -v "$command" >/dev/null || missing+=("$command")
+  done
+  for command in chromium google-chrome; do
+    [[ -n $browser ]] || browser=$(command -v "$command") || true
+  done
+  [[ -n $browser ]] || missing+=(chromium)
+  # The demo has its own HOME, so the font must be installed for every user.
+  [[ $(env -u XDG_DATA_HOME HOME=/nonexistent fc-match -f '%{family}' 'Iosevka Nerd Font Mono') == *'Iosevka Nerd Font Mono'* ]] ||
+    missing+=('Iosevka Nerd Font Mono, in /usr/local/share/fonts')
+  ((${#missing[@]} == 0)) || { printf 'Error: not installed: %s\n' "${missing[*]}" >&2; exit 1; }
+
+  work=$(mktemp -d)
+  # shellcheck disable=SC2064
+  trap "rm -rf -- '$work'" EXIT
+  mkdir "$work/themes" "$work/one"
+
+  "$docs/demo/desktop" "$THEME" "$work"
+  cp -- "$work/desktop.png" "$work/themes/$THEME.png"
+  for name in "${THEMES[@]}"; do
+    [[ $name != "$THEME" ]] || continue
+    "$docs/demo/desktop" "$name" "$work/one" desktop
+    mv -- "$work/one/desktop.png" "$work/themes/$name.png"
+  done
+
+  python3 "$docs/demo/compose.py" "$THEME" "$work"
+  mkdir -p "$docs/images"
+  for page in "$work"/*.html; do
+    name=$(basename -- "$page" .html)
+    height=$(sed -n 's/^body { width: [0-9]*px; height: \([0-9]*\)px }$/\1/p' "$page")
+    # Its own HOME, because the browser writes some files there.
+    HOME=$work timeout 60 "$browser" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+      --user-data-dir="$work/browser" --window-size="1600,$height" \
+      --screenshot="$work/out.png" "file://$page" >/dev/null 2>&1 ||
+      { printf 'Error: %s could not draw %s within 60 seconds\n' "$browser" "$name" >&2; exit 1; }
+    # Fewer colours make the files about three times smaller.
+    pngquant --force --speed 1 --output "$docs/images/$name.png" 256 "$work/out.png"
+    printf 'Drew docs/images/%s.png\n' "$name"
+  done
+}
+
+case ${1:-} in
+  keys) python3 "$docs/demo/keys.py" ;;
+  check) python3 "$docs/demo/keys.py" --check ;;
+  images) images ;;
+  -h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

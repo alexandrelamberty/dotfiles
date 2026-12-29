@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run a command in a popup. When it fails, wait for a key so the error is readable.
+
+if [[ $# -eq 0 || $1 == -h || $1 == --help ]]; then
+  printf 'Usage: %s COMMAND [ARGUMENT...]\n' "${0##*/}"
+  [[ $# -gt 0 ]]
+  exit
+fi
+
+"$@"
+status=$?
+# 130 means that you left the list with Escape or Ctrl-C.
+[[ $status -eq 0 || $status -eq 130 ]] && exit 0
+printf '\nPress a key to close. '
+read -rsn1

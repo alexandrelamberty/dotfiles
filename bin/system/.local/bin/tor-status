@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Print "running" while the Tor daemon runs, and nothing otherwise.
+
+set -euo pipefail
+
+# On Debian, tor.service is active even when the daemon has failed, so look for
+# the program itself.
+if pgrep -x tor >/dev/null; then
+  printf 'running\n'
+fi

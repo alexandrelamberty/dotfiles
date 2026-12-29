@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Print the name of each active VPN connection. Prints nothing without a VPN.
+
+set -euo pipefail
+
+# A VPN program that runs without a connection does not count, so ask
+# NetworkManager for the connections. It also knows a WireGuard interface that
+# another program made. -t writes ":" in a name as "\:".
+nmcli -t -f TYPE,NAME connection show --active | sed -nE 's/^(vpn|wireguard)://p' | sed 's/\\\(.\)/\1/g'

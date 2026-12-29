@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Preview a file or directory for FZF without relying on shell functions.
+
+set -euo pipefail
+
+target=${1:-}
+shift || true
+highlight_line=
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --highlight-line) highlight_line=${2:-}; shift 2 ;;
+        *) shift ;;
+    esac
+done
+[[ -n "$target" ]] || exit 0
+[[ -e "$target" ]] || exit 0
+
+# Show the first 300 lines, or more if the line to highlight comes later.
+last=300
+[[ $highlight_line =~ ^[0-9]+$ ]] && ((highlight_line + 100 > last)) && last=$((highlight_line + 100))
+
+if [[ -d "$target" ]]; then
+    if command -v eza >/dev/null 2>&1; then
+        exec eza --all --group-directories-first --color=always "$target"
+        elif command -v exa >/dev/null 2>&1; then
+        exec exa --all --group-directories-first --color=always "$target"
+        elif command -v lsd >/dev/null 2>&1; then
+        exec lsd -la "$target"
+    else
+        exec ls -la "$target"
+    fi
+fi
+
+if command -v bat >/dev/null 2>&1; then
+    args=(--style=numbers --color=always --line-range=":$last")
+    [[ -n $highlight_line ]] && args+=(--highlight-line="$highlight_line")
+    exec bat "${args[@]}" "$target"
+    elif command -v batcat >/dev/null 2>&1; then
+    args=(--style=numbers --color=always --line-range=":$last")
+    [[ -n $highlight_line ]] && args+=(--highlight-line="$highlight_line")
+    exec batcat "${args[@]}" "$target"
+else
+    exec sed -n "1,${last}p" "$target"
+fi

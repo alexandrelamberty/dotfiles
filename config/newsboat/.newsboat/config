@@ -1,0 +1,174 @@
+# =============================================================================
+# Newsboat config — Tech reading workflow
+# =============================================================================
+
+include ~/.newsboat/colors
+include ~/.local/state/dotfiles/theme/newsboat
+
+# -----------------------------------------------------------------------------
+# Behaviour
+# -----------------------------------------------------------------------------
+auto-reload yes
+reload-time 30
+reload-threads 8
+reload-only-visible-feeds no
+
+show-read-feeds no
+show-read-articles no
+goto-first-unread yes
+goto-next-feed yes
+
+max-items 500
+keep-articles-days 90
+cleanup-on-quit yes
+delete-read-articles-on-quit no
+
+# Use your normal desktop browser.
+browser "brave-browser --app=%u"
+
+# Comfortable terminal reading.
+text-width 100
+scrolloff 4
+show-keymap-hint yes
+
+datetime-format "%Y-%m-%d %H:%M"
+
+# -----------------------------------------------------------------------------
+# Display
+# -----------------------------------------------------------------------------
+feedlist-format "%-65t %?d?- %-65d&? %> %u"
+articlelist-format "%-4i %f %t"
+feedlist-title-format "%N %V %> %u feeds with new articles"
+articlelist-title-format "%T"
+selecttag-format "%3i  %-18T  %n unread articles / %f unread feeds"
+selecttag-title-format "Select category"
+
+html-renderer "w3m -dump -T text/HTML -cols 100"
+notify-format  "%I %d %n %f new articles (%n unread articles, %f unread feeds)"
+
+# -----------------------------------------------------------------------------
+# Vim-ish navigation
+# -----------------------------------------------------------------------------
+
+unbind-key ENTER
+unbind-key j
+unbind-key k
+unbind-key J
+unbind-key K
+
+bind-key j down
+bind-key k up
+bind-key J next-feed articlelist
+bind-key K prev-feed articlelist
+
+bind-key g home
+bind-key G end
+
+bind-key h quit
+bind-key l open
+
+bind-key ENTER open
+bind-key o open-in-browser
+bind-key O open-in-browser-and-mark-read
+
+bind-key r reload
+bind-key R reload-all
+
+bind-key n next-unread
+bind-key p prev-unread
+bind-key N next-unread-feed articlelist
+bind-key P prev-unread-feed articlelist
+
+bind-key m toggle-article-read
+bind-key M mark-feed-read feedlist
+
+bind-key t select-tag
+bind-key F select-filter
+bind-key ? help
+
+# Edit URLs with $VISUAL / $EDITOR.
+bind-key E edit-urls
+
+# -----------------------------------------------------------------------------
+# Useful predefined filters
+# Press F to choose.
+# -----------------------------------------------------------------------------
+define-filter "Unread only" "unread = \"yes\""
+define-filter "Today" "age < 1"
+define-filter "Last 3 days" "age <= 3"
+define-filter "Last week" "age <= 7"
+
+define-filter "Linux" "tags # \"linux\""
+define-filter "Systems" "tags # \"systems\""
+define-filter "Infra" "tags # \"infra\""
+define-filter "DevOps" "tags # \"devops\""
+define-filter "SRE" "tags # \"sre\""
+define-filter "Networking" "tags # \"networking\""
+define-filter "Security" "tags # \"security\""
+define-filter "Programming" "tags # \"coding\""
+define-filter "Go" "tags # \"go\""
+define-filter "Rust" "tags # \"rust\""
+define-filter "Databases" "tags # \"database\""
+define-filter "Self-hosted" "tags # \"selfhosted\""
+define-filter "Computer Science" "tags # \"cs\""
+define-filter "Research" "tags # \"research\""
+define-filter "AI" "tags # \"ai\""
+define-filter "Discovery" "tags # \"discovery\""
+define-filter "Core / high signal" "tags # \"core\""
+
+# -----------------------------------------------------------------------------
+# Macros
+#
+# Usage:
+#   ,l  Linux
+#   ,i  Infra
+#   ,s  Security
+#   ,c  Coding
+#   ,n  Networking
+#   ,r  Research / CS
+#   ,h  Core / high-signal
+#   ,a  clear filter ("all")
+#
+# Newsboat's default macro prefix is comma.
+# -----------------------------------------------------------------------------
+macro l set-filter "tags # \"linux\""
+macro i set-filter "tags # \"infra\" or tags # \"devops\" or tags # \"sre\""
+macro s set-filter "tags # \"security\""
+macro c set-filter "tags # \"coding\""
+macro n set-filter "tags # \"networking\""
+macro r set-filter "tags # \"cs\" or tags # \"research\""
+macro h set-filter "tags # \"core\""
+macro a clear-filter
+
+# Browser/player helpers. Each macro restores the configured desktop browser.
+macro w set browser "surf %u >/dev/null 2>&1 &"; open-in-browser ; set browser "xdg-open %u"
+macro v set browser "setsid -f mpv --really-quiet --no-terminal %u >/dev/null 2>&1 &"; open-in-browser-noninteractively ; set browser "xdg-open %u"
+macro d set browser "youtube-dl %u >/dev/null 2>&1 &"; open-in-browser-noninteractively ; set browser "xdg-open %u"
+macro y set browser "mpv %u"; open-in-browser ; set browser "xdg-open %u"
+
+# Time-window macros.
+macro 1 set-filter "age < 1"
+macro 3 set-filter "age <= 3"
+macro 7 set-filter "age <= 7"
+
+# -----------------------------------------------------------------------------
+# Highlighting
+# -----------------------------------------------------------------------------
+highlight article "^(Title):.*" default default bold
+highlight article "^(Feed):.*" default default bold
+highlight article "^(Author):.*" default default
+highlight article "^(Link):.*" default default
+
+highlight feedlist ".*0 unread.*" default default
+highlight feedlist "^ *[0-9]+ *N " default default bold
+highlight articlelist "^ *[0-9]+ *N " default default bold
+highlight article "^(Feed|Title|Author|Link|Date|Linux):.*" blue default
+highlight article "https?://[^ ]+" red default
+highlight article "^Podcast Download URL:.*" green default
+highlight article "^Links:" default default underline
+highlight article "\[[0-9][0-9]*\]" color72 default bold
+highlight article "\[image [0-9][0-9]*\]" color72 default bold
+highlight article "\[embedded flash: [0-9][0-9]*\]" color72 default bold
+highlight article ":.*\(link\)$" color74 default
+highlight article ":.*\(image\)$" color74 default
+highlight article ":.*\(embedded flash\)$" color74 default

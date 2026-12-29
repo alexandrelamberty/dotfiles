@@ -1,0 +1,26 @@
+# What .githooks/pre-commit looks for, on top of the default rules of gitleaks.
+# For examples, use 192.0.2.0/24: it is reserved for them and is not a match.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The example password in the comments of Tor"
+regexes = ['''872860B76453A77D60CA2BB8C1A7042072093276A3D701AD684053EC4C''']
+
+[[rules]]
+id = "private-ipv4"
+description = "Private IPv4 address"
+regex = '''\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b'''
+[rules.allowlist]
+description = "Examples in the comments of Tor"
+regexTarget = "line"
+regexes = ['''#(?:SOCKSPort|SOCKSPolicy|OutboundBindAddress)''']
+
+[[rules]]
+id = "home-path"
+description = "Path of one home folder"
+regex = '''/home/[a-z_][a-z0-9_-]*'''
+[rules.allowlist]
+description = "Example in the comments of Pacman"
+regexes = ['''/home/custompkgs''']

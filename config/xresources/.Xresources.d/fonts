@@ -1,0 +1,4 @@
+! Shared X11 font defaults.
+*.font: Iosevka Nerd Font Mono:size=8
+*.faceName: Iosevka Nerd Font Mono
+*.faceSize: 8

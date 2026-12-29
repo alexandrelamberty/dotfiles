@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Center the focused i3 container as a floating window.
+
+set -euo pipefail
+
+readonly window_width="${I3_CENTER_WIDTH:-1150}"
+readonly window_height="${I3_CENTER_HEIGHT:-660}"
+
+command -v i3-msg >/dev/null 2>&1 || { printf 'Error: i3-msg is required.\n' >&2; exit 1; }
+command -v jq >/dev/null 2>&1 || { printf 'Error: jq is required.\n' >&2; exit 1; }
+
+rect="$(i3-msg -t get_workspaces | jq -er '.[] | select(.focused) | .rect')"
+x="$(jq -er '.x' <<<"$rect")"
+y="$(jq -er '.y' <<<"$rect")"
+width="$(jq -er '.width' <<<"$rect")"
+height="$(jq -er '.height' <<<"$rect")"
+
+position_x=$((x + (width - window_width) / 2))
+position_y=$((y + (height - window_height) / 2))
+
+i3-msg floating enable >/dev/null
+i3-msg "resize set ${window_width} px ${window_height} px" >/dev/null
+i3-msg "move position ${position_x} px ${position_y} px" >/dev/null

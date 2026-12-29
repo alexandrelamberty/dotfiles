@@ -1,0 +1,107 @@
+@import "~/.local/state/dotfiles/theme/rofi.rasi"
+
+* {
+    font: "Iosevka Nerd Font Mono 10";
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 520px;
+    border: 2px solid;
+    border-color: @border;
+    background-color: @background;
+}
+
+mainbox {
+    children: [ "inputbar", "message", "listview" ];
+    background-color: @background;
+}
+
+inputbar {
+    padding: 0px;
+    spacing: 0px;
+    background-color: @background;
+    children: [ "prompt", "entry", "case-indicator" ];
+}
+
+prompt {
+    padding: 4px 8px;
+    background-color: @selected;
+    text-color: @selected-text;
+}
+
+entry {
+    padding: 4px 8px;
+    background-color: @background-alt;
+    placeholder: "Search…";
+    placeholder-color: @foreground-alt;
+    text-color: @foreground;
+}
+
+case-indicator {
+    padding: 4px 8px;
+    background-color: @background-alt;
+    text-color: @foreground-alt;
+}
+
+message {
+    padding: 8px 30px;
+    background-color: @background;
+    text-color: @foreground;
+}
+
+error-message {
+    padding: 8px 30px;
+    background-color: @background;
+    text-color: @foreground;
+}
+
+error-message textbox {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+message textbox {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    cycle: true;
+    dynamic: true;
+    scrollbar: false;
+    background-color: @background-alt;
+}
+
+element {
+    padding: 8px 12px;
+    spacing: 10px;
+    background-color: @background-alt;
+    text-color: @foreground;
+}
+
+element selected.normal {
+    background-color: @selected;
+    text-color: @selected-text;
+}
+
+element-icon {
+    enabled: true;
+    size: 1.25em;
+    background-color: transparent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    highlight: inherit;
+    markup: false;
+}

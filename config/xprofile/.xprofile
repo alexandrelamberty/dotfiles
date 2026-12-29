@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# ~/.xprofile
+# X Profile Configuration
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+
+export PATH="$HOME/.local/bin:$PATH"
+
+# i3 starts the other programs, in ~/.config/i3/exec.conf.
+autocutsel &

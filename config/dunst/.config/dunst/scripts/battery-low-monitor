@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Watch battery state and send actionable dunst notifications.
+
+set -euo pipefail
+
+low_threshold=${BATTERY_LOW_THRESHOLD:-20}
+critical_threshold=${BATTERY_CRITICAL_THRESHOLD:-10}
+recover_threshold=${BATTERY_RECOVER_THRESHOLD:-25}
+interval=${BATTERY_CHECK_INTERVAL:-60}
+snooze_seconds=${BATTERY_SNOOZE_SECONDS:-600}
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dunst"
+state_file="$state_dir/battery-state"
+snooze_file="$state_dir/battery-snooze-until"
+
+usage() {
+  cat <<'EOF'
+Usage: battery-low-monitor [--once]
+
+Environment:
+  BATTERY_LOW_THRESHOLD       Low warning percentage. Default: 20
+  BATTERY_CRITICAL_THRESHOLD  Critical warning percentage. Default: 10
+  BATTERY_RECOVER_THRESHOLD   Reset warnings above this percentage. Default: 25
+  BATTERY_CHECK_INTERVAL      Seconds between checks. Default: 60
+  BATTERY_SNOOZE_SECONDS      Seconds for the Snooze action. Default: 600
+EOF
+}
+
+once=false
+case "${1:-}" in
+  --once) once=true ;;
+  -h|--help) usage; exit 0 ;;
+  "") ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+find_batteries() {
+  local supply
+  for supply in /sys/class/power_supply/*; do
+    [[ -r "$supply/type" ]] || continue
+    [[ $(<"$supply/type") == Battery ]] || continue
+    [[ -r "$supply/capacity" && -r "$supply/status" ]] || continue
+    printf '%s\n' "$supply"
+  done
+}
+
+read_battery() {
+  local battery capacity status lowest_capacity=101 selected_status=Unknown
+
+  while IFS= read -r battery; do
+    capacity=$(<"$battery/capacity")
+    status=$(<"$battery/status")
+    [[ $capacity =~ ^[0-9]+$ ]] || continue
+
+    if (( capacity < lowest_capacity )); then
+      lowest_capacity=$capacity
+      selected_status=$status
+    fi
+  done < <(find_batteries)
+
+  (( lowest_capacity <= 100 )) || return 1
+  printf '%s %s\n' "$lowest_capacity" "$selected_status"
+}
+
+ensure_state_dir() {
+  if ! mkdir -p "$state_dir" 2>/dev/null; then
+    state_dir="${TMPDIR:-/tmp}/dunst-battery-$UID"
+    state_file="$state_dir/battery-state"
+    snooze_file="$state_dir/battery-snooze-until"
+    mkdir -p "$state_dir"
+  fi
+}
+
+open_power_menu() {
+  if command -v xfce4-power-manager-settings >/dev/null 2>&1; then
+    xfce4-power-manager-settings &
+  elif command -v gnome-control-center >/dev/null 2>&1; then
+    gnome-control-center power &
+  elif command -v upower >/dev/null 2>&1; then
+    alacritty -e sh -c 'upower -d; printf "\nPress enter to close..."; read -r _' &
+  else
+    dunstify -a battery-low-monitor -u normal "Battery" "No power settings tool found."
+  fi
+}
+
+handle_action() {
+  local action=${1:-}
+
+  case "$action" in
+    snooze|*snooze*)
+      printf '%s\n' "$(( $(date +%s) + snooze_seconds ))" > "$snooze_file"
+      ;;
+    power|*power*)
+      open_power_menu
+      ;;
+  esac
+}
+
+notify_battery() {
+  local urgency=$1 summary=$2 body=$3 icon=$4 timeout=$5 action
+
+  if command -v dunstify >/dev/null 2>&1; then
+    (
+      action=$(
+        dunstify \
+          -a battery-low-monitor \
+          -u "$urgency" \
+          -i "$icon" \
+          -h string:x-dunst-stack-tag:battery-low \
+          -t "$timeout" \
+          -A power,"Power menu" \
+          -A snooze,Snooze \
+          -A dismiss,Dismiss \
+          -b \
+          "$summary" "$body" 2>/dev/null || true
+      )
+      handle_action "$action"
+    ) &
+  else
+    notify-send \
+      -a battery-low-monitor \
+      -u "$urgency" \
+      -i "$icon" \
+      -h string:x-dunst-stack-tag:battery-low \
+      "$summary" "$body"
+  fi
+}
+
+is_snoozed() {
+  local until=0 now
+  [[ -r "$snooze_file" ]] && read -r until < "$snooze_file" || true
+  [[ $until =~ ^[0-9]+$ ]] || return 1
+  now=$(date +%s)
+  (( now < until ))
+}
+
+check_once() {
+  local battery_info capacity status previous_state next_state
+
+  battery_info=$(read_battery) || return 0
+  [[ -n "$battery_info" ]] || return 0
+  read -r capacity status <<< "$battery_info"
+  ensure_state_dir
+
+  previous_state=normal
+  [[ -r "$state_file" ]] && read -r previous_state < "$state_file" || true
+  next_state=$previous_state
+
+  if [[ $status != Discharging ]]; then
+    next_state=charging
+  elif (( capacity <= critical_threshold )); then
+    next_state=critical
+  elif (( capacity <= low_threshold )); then
+    next_state=low
+  elif (( capacity >= recover_threshold )); then
+    next_state=normal
+  fi
+
+  case "$next_state:$previous_state" in
+    critical:critical)
+      ;;
+    critical:*)
+      notify_battery critical "Battery critical" "Battery is at ${capacity}%. Plug in power now. Right-click for the rofi action menu." battery-caution 0
+      ;;
+    low:low|low:critical)
+      ;;
+    low:*)
+      is_snoozed || notify_battery normal "Battery low" "Battery is at ${capacity}%. Right-click for the rofi action menu." battery-low 30000
+      ;;
+  esac
+
+  if [[ $next_state == charging || $next_state == normal ]]; then
+    rm -f "$snooze_file"
+  fi
+  printf '%s\n' "$next_state" > "$state_file"
+}
+
+while true; do
+  check_once
+  [[ $once == true ]] && exit 0
+  sleep "$interval"
+done

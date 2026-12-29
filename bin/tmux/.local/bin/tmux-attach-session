@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Open a Tmux session, inside or outside Tmux.
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: ${0##*/} [--create] [session]
+
+Without a session, select one through the FZF config.
+
+  --create  create the session in the current directory if it does not exist
+USAGE
+}
+
+create=false
+case ${1:-} in
+  -h|--help) usage; exit 0 ;;
+  --create) create=true; shift ;;
+esac
+[[ $# -le 1 ]] || { usage >&2; exit 2; }
+
+if [[ -z ${1:-} ]]; then
+  [[ $create == false ]] || { usage >&2; exit 2; }
+  fzf_zsh="${FZF_ZSH:-$HOME/.fzf.zsh}"
+  [[ -r $fzf_zsh ]] || {
+    printf 'Error: FZF config not found: %s\n' "$fzf_zsh" >&2
+    exit 1
+  }
+  exec zsh -c 'source "$1"; fzf-tmux-session' zsh "$fzf_zsh"
+fi
+
+# Tmux replaces "." and ":" in a session name, because they separate the parts
+# of a target. "=" asks for this exact name, not for one that starts with it.
+session=${1//[.:]/_}
+target="=$session:"
+
+if ! tmux has-session -t "$target" 2>/dev/null; then
+  [[ $create == true ]] || {
+    printf 'Error: session %s does not exist.\n' "$session" >&2
+    exit 1
+  }
+  tmux new-session -d -s "$session" -c "$PWD"
+fi
+
+if [[ -n ${TMUX:-} ]]; then
+  exec tmux switch-client -t "$target"
+fi
+exec tmux attach-session -t "$target"

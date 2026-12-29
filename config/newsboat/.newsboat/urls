@@ -1,0 +1,206 @@
+# =============================================================================
+# Newsboat Tech / Linux / DevOps / Infra / Coding / CS
+# Curated for a high-signal technical reading workflow
+# =============================================================================
+#
+# Tags:
+#   core linux systems infra devops sre networking security
+#   coding go rust web database selfhosted cs research ai discovery
+#
+# Tip: press `t` in Newsboat to select a tag.
+#
+
+# -----------------------------------------------------------------------------
+# Virtual / aggregate feeds
+# -----------------------------------------------------------------------------
+"query:⭐ Core:tags # \"core\""
+"query:🐧 Linux:tags # \"linux\""
+"query:⚙ Systems:tags # \"systems\""
+"query:🏗 Infra + DevOps:tags # \"infra\" or tags # \"devops\" or tags # \"sre\""
+"query:🌐 Networking:tags # \"networking\""
+"query:🔐 Security:tags # \"security\""
+"query:💻 Programming:tags # \"coding\""
+"query:🐹 Go:tags # \"go\""
+"query:🦀 Rust:tags # \"rust\""
+"query:🗄 Databases:tags # \"database\""
+"query:🏠 Self-hosted:tags # \"selfhosted\""
+"query:🧠 CS + Research:tags # \"cs\" or tags # \"research\""
+"query:🤖 AI / ML:tags # \"ai\""
+"query:🧭 Discovery:tags # \"discovery\""
+"query:📥 All unread:unread = \"yes\""
+
+https://www.alexandrelamberty.com/index.xml "~Alexandre Lamberty" core linux systems coding
+
+# -----------------------------------------------------------------------------
+# Linux / Unix / kernel
+# -----------------------------------------------------------------------------
+https://lwn.net/headlines/rss "~LWN.net" core linux systems
+https://archlinux.org/feeds/news/ "~Arch Linux News" core linux
+https://www.phoronix.com/rss.php "~Phoronix" linux systems
+https://fedoramagazine.org/feed/ "~Fedora Magazine" linux
+https://bits.debian.org/feeds/atom.xml "~Debian Bits" linux
+https://ubuntu.com/blog/feed "~Ubuntu Blog" linux
+https://www.kernel.org/feeds/kdist.xml "~Kernel.org Releases" linux systems
+https://www.brendangregg.com/blog/rss.xml "~Brendan Gregg" core linux systems sre
+https://jvns.ca/atom.xml "~Julia Evans" core linux systems coding
+https://drewdevault.com/blog/index.xml "~Drew DeVault" linux systems coding
+https://www.redhat.com/en/rss/blog "~Red Hat Blog" linux infra
+https://ostechnix.com/feed/ "~OSTechNix" linux
+https://9to5linux.com/feed/atom "~9to5Linux" linux
+
+# -----------------------------------------------------------------------------
+# Infrastructure / DevOps / SRE / Cloud Native
+# -----------------------------------------------------------------------------
+https://kubernetes.io/feed.xml "~Kubernetes Blog" core infra devops
+https://www.cncf.io/feed/ "~CNCF Blog" core infra devops
+https://blog.cloudflare.com/rss/ "~Cloudflare Blog" core infra networking security
+https://grafana.com/blog/index.xml "~Grafana Labs" infra devops sre
+https://www.honeycomb.io/blog/rss.xml "~Honeycomb" core sre observability
+https://www.datadoghq.com/blog/index.xml "~Datadog" sre infra observability
+https://www.hashicorp.com/blog/feed.xml "~HashiCorp" infra devops
+https://www.pulumi.com/blog/rss.xml "~Pulumi" infra devops coding
+https://www.docker.com/blog/feed/ "~Docker Blog" infra devops
+https://www.redhat.com/en/rss/blog/channel/red-hat-developers "~Red Hat Developers" infra coding
+https://www.infoq.com/feed/ "~InfoQ" infra coding architecture
+https://thenewstack.io/feed/ "~The New Stack" infra devops
+https://medium.com/feed/netflix-techblog "~Netflix TechBlog" core infra architecture
+https://engineering.atspotify.com/feed/ "~Spotify Engineering" infra coding architecture
+https://slack.engineering/feed/ "~Slack Engineering" infra coding architecture
+https://www.uber.com/blog/engineering/rss/ "~Uber Engineering" infra coding architecture
+https://github.blog/engineering/feed/ "~GitHub Engineering" core infra coding
+https://about.gitlab.com/atom.xml "~GitLab Blog" infra devops coding
+https://dropbox.tech/feed "~Dropbox Tech" systems infra architecture
+https://discord.com/category/engineering/feed "~Discord Engineering" systems infra coding
+https://engineering.fb.com/feed/ "~Meta Engineering" infra systems coding
+https://www.linkedin.com/blog/engineering/rss.xml "~LinkedIn Engineering" infra systems coding
+
+# -----------------------------------------------------------------------------
+# Networking / DNS / Internet infrastructure
+# -----------------------------------------------------------------------------
+https://blog.apnic.net/feed/ "~APNIC Blog" core networking infra
+https://labs.ripe.net/feed/ "~RIPE Labs" core networking infra
+https://www.isc.org/feed/ "~ISC" networking dns
+https://blog.nlnetlabs.nl/feed/ "~NLnet Labs" networking dns security
+https://tailscale.com/blog/index.xml "~Tailscale Blog" core networking selfhosted
+https://fly.io/blog/feed.xml "~Fly.io Blog" core infra networking systems
+https://blog.ipspace.net/feeds/posts/default "~ipSpace.net" networking
+https://www.networkworld.com/feed/ "~Network World" networking
+
+# -----------------------------------------------------------------------------
+# Self-hosting / homelab
+# -----------------------------------------------------------------------------
+https://selfh.st/rss/ "~selfh.st" core selfhosted discovery
+https://www.jeffgeerling.com/blog.xml "~Jeff Geerling" selfhosted linux
+https://www.servethehome.com/feed/ "~ServeTheHome" selfhosted systems hardware
+https://www.reddit.com/r/selfhosted/.rss "~r/selfhosted" selfhosted discovery
+https://www.reddit.com/r/homelab/.rss "~r/homelab" selfhosted discovery
+
+# -----------------------------------------------------------------------------
+# Security
+# -----------------------------------------------------------------------------
+https://googleprojectzero.blogspot.com/feeds/posts/default?alt=rss "~Google Project Zero" core security research
+https://blog.trailofbits.com/feed/ "~Trail of Bits" core security research
+https://portswigger.net/research/rss "~PortSwigger Research" core security research
+https://krebsonsecurity.com/feed/ "~Krebs on Security" security
+https://www.schneier.com/feed/atom/ "~Schneier on Security" security
+https://blog.rapid7.com/rss/ "~Rapid7" security
+https://scotthelme.co.uk/rss/ "~Scott Helme" security web
+https://blog.doyensec.com/atom.xml "~Doyensec" security research
+https://hackingthe.cloud/feed_rss_created.xml "~Hacking the Cloud" security infra
+https://www.cisa.gov/cybersecurity-advisories/all.xml "~CISA Advisories" security
+https://www.bleepingcomputer.com/feed/ "~BleepingComputer" security discovery
+
+# -----------------------------------------------------------------------------
+# Programming / Software engineering
+# -----------------------------------------------------------------------------
+https://martinfowler.com/feed.atom "~Martin Fowler" core coding architecture
+https://simonwillison.net/atom/everything/ "~Simon Willison" core coding ai research
+https://danluu.com/atom.xml "~Dan Luu" core coding systems
+https://addyosmani.com/rss.xml "~Addy Osmani" coding web
+https://feeds.hanselman.com/ScottHanselman "~Scott Hanselman" coding
+https://xeiaso.net/blog.rss "~Xe Iaso" coding systems
+https://shkspr.mobi/blog/feed/ "~Terence Eden" coding
+https://blog.codinghorror.com/rss/ "~Coding Horror" coding
+https://eli.thegreenplace.net/feeds/all.atom.xml "~Eli Bendersky" core coding systems
+https://nullprogram.com/feed/ "~Nullprogram" coding systems
+https://lemire.me/blog/feed/ "~Daniel Lemire" coding systems performance
+https://rachelbythebay.com/w/atom.xml "~Rachel by the Bay" systems coding
+https://blog.plover.com/index.rss "~Mark Dominus" coding
+https://blog.jim-nielsen.com/feed.xml "~Jim Nielsen" coding web
+https://buttondown.com/hillelwayne/rss "~Hillel Wayne" coding cs
+
+# -----------------------------------------------------------------------------
+# Go
+# -----------------------------------------------------------------------------
+https://go.dev/blog/feed.atom "~Go Blog" core coding go systems
+https://cprss.s3.amazonaws.com/golangweekly.com.xml "~Golang Weekly" coding go
+https://www.ardanlabs.com/blog/index.xml "~Ardan Labs" coding go
+https://eli.thegreenplace.net/feeds/tag/go.atom.xml "~Eli Bendersky — Go" coding go
+
+# -----------------------------------------------------------------------------
+# Rust
+# -----------------------------------------------------------------------------
+https://blog.rust-lang.org/feed.xml "~Rust Blog" core coding rust
+https://blog.rust-lang.org/inside-rust/feed.xml "~Inside Rust" coding rust
+https://this-week-in-rust.org/rss.xml "~This Week in Rust" coding rust
+https://without.boats/index.xml "~Without Boats" coding rust systems
+
+# -----------------------------------------------------------------------------
+# Web / JavaScript / frontend
+# -----------------------------------------------------------------------------
+https://web.dev/feed.xml "~web.dev" web coding
+https://hacks.mozilla.org/feed/ "~Mozilla Hacks" web coding
+https://developer.chrome.com/static/blog/feed.xml "~Chrome Developers" web coding
+https://nodejs.org/en/feed/blog.xml "~Node.js Blog" web coding
+https://css-tricks.com/feed/ "~CSS-Tricks" web coding
+https://www.smashingmagazine.com/feed/ "~Smashing Magazine" web coding
+
+# -----------------------------------------------------------------------------
+# Databases / storage / distributed data
+# -----------------------------------------------------------------------------
+https://planet.postgresql.org/rss20.xml "~Planet PostgreSQL" database coding
+https://www.postgresql.org/list/pgsql-announce.rss "~PostgreSQL Announce" database
+https://www.cockroachlabs.com/blog/index.xml "~Cockroach Labs" database distributed
+https://clickhouse.com/rss.xml "~ClickHouse" database infra
+https://www.timescale.com/blog/rss/ "~Timescale" database
+https://redis.io/blog/feed/ "~Redis Blog" database infra
+https://www.scylladb.com/feed/ "~ScyllaDB" database distributed
+
+# -----------------------------------------------------------------------------
+# Compilers / languages / systems
+# -----------------------------------------------------------------------------
+https://blog.llvm.org/feeds/posts/default "~LLVM Blog" coding systems
+https://ziglang.org/news/index.xml "~Zig News" coding systems
+https://planetpython.org/rss20.xml "~Planet Python" coding
+https://blog.python.org/feeds/posts/default "~Python Blog" coding
+
+# -----------------------------------------------------------------------------
+# Computer Science / research
+# -----------------------------------------------------------------------------
+https://rss.arxiv.org/rss/cs.OS "~arXiv — Operating Systems" core cs research systems
+https://rss.arxiv.org/rss/cs.DC "~arXiv — Distributed Computing" core cs research distributed
+https://rss.arxiv.org/rss/cs.NI "~arXiv — Networking" core cs research networking
+https://rss.arxiv.org/rss/cs.SE "~arXiv — Software Engineering" cs research coding
+https://rss.arxiv.org/rss/cs.PL "~arXiv — Programming Languages" cs research coding
+https://rss.arxiv.org/rss/cs.CR "~arXiv — Cryptography & Security" cs research security
+https://rss.arxiv.org/rss/cs.DB "~arXiv — Databases" cs research database
+https://rss.arxiv.org/rss/cs.DS "~arXiv — Data Structures & Algorithms" cs research
+https://cacm.acm.org/feed/ "~Communications of the ACM" cs research
+https://queue.acm.org/rss/feeds/queuecontent.xml "~ACM Queue" core cs systems coding
+
+# -----------------------------------------------------------------------------
+# AI / LLM / ML — deliberately restrained
+# -----------------------------------------------------------------------------
+https://rss.arxiv.org/rss/cs.AI "~arXiv — AI" ai research cs
+https://rss.arxiv.org/rss/cs.LG "~arXiv — Machine Learning" ai research cs
+https://huggingface.co/blog/feed.xml "~Hugging Face Blog" ai coding
+
+# -----------------------------------------------------------------------------
+# Discovery / aggregators
+# -----------------------------------------------------------------------------
+https://hnrss.org/best "~Hacker News — Best" core discovery coding
+https://hnrss.org/frontpage "~Hacker News — Front Page" discovery coding
+https://lobste.rs/rss "~Lobsters" core discovery coding
+https://www.reddit.com/r/linux/.rss "~r/linux" linux discovery
+https://www.reddit.com/r/devops/.rss "~r/devops" devops discovery
+https://www.reddit.com/r/programming/.rss "~r/programming" coding discovery

@@ -1,0 +1,16 @@
+# ~/.config/i3/
+# i3 Window Manager configuration
+
+# Setting leader key as Actions/Windows key
+
+set $mod Mod4
+
+include $HOME/.config/i3/workspaces.conf
+include $HOME/.config/i3/exec.conf
+include $HOME/.local/state/dotfiles/theme/i3.conf
+include $HOME/.config/i3/windows.conf
+include $HOME/.config/i3/window-assignments.conf
+include $HOME/.config/i3/keybinds.conf
+
+# Optional settings for one device, from hosts/<name>. i3 skips it if absent.
+include $HOME/.config/i3/host.conf

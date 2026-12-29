@@ -1,0 +1,39 @@
+# What this machine links into the home folder, one package per line.
+# Ansible creates profiles/profile from the inventory. Without Ansible, copy
+# this file to profiles/profile, remove what you do not need and run install.sh.
+
+bin/convert
+bin/dev
+bin/files
+bin/git
+bin/i3
+bin/launchers
+bin/system
+bin/tmux
+bin/utils
+bin/video
+bin/webcam
+
+config/alacritty
+config/brave
+config/dunst
+config/fzf
+config/git
+config/i3
+config/ls
+config/mpv
+config/nvim
+config/opencode
+config/picom
+config/polybar
+config/ranger
+config/rofi
+config/tmux
+config/zsh
+
+data/applications
+data/backgrounds
+data/icons
+
+# Only when hosts/ has a folder for this machine
+# hosts/ws-thinkpad-L490-1

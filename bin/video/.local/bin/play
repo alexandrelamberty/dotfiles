@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Play a file using mpv
+#
+# Script to play a file using mpv.
+#
+# Usage: ./play <file>
+#
+# Options:
+#   - <file> (required): The file to play
+#
+# Example:
+#   ./play file.mp3
+#
+# Dependencies:
+#   mpv: mpv media player
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Play the file
+mpv --really-quiet "$@" >/dev/null 2>&1 & disown

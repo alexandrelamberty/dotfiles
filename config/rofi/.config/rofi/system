@@ -1,0 +1,18 @@
+# System commands for the Rofi "system" menu, one per line:
+# group | name | command | icon | how
+#
+# how: empty runs the command, "terminal" runs it in a terminal that stays open
+# until Enter, "confirm" asks before running it.
+
+session     | Lock                   | loginctl lock-session | menu-lock      |
+session     | Logout                 | i3-msg exit           | menu-logout    | confirm
+power       | Reboot                 | systemctl reboot      | menu-reboot    | confirm
+power       | Shutdown               | systemctl poweroff    | menu-shutdown  | confirm
+power       | Hibernate              | systemctl hibernate   | menu-hibernate | confirm
+theme       | Select Theme           | theme menu            | menu-theme     |
+theme       | Toggle Mode            | theme toggle          | menu-mode      |
+maintenance | System Update          | system-update         | menu-update    | terminal
+maintenance | System Upgrade         | system-upgrade        | menu-upgrade   | terminal
+maintenance | System Clean           | system-clean          | menu-clean     | terminal
+recording   | Start Screen Recording | screen-record-start   | menu-record    |
+recording   | Stop Screen Recording  | screen-record-stop    | menu-stop      |

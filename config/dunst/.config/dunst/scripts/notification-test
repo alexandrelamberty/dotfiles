@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Exercise common dunst features: urgency, images, actions, and script hooks.
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dunst"
+action_log="$state_dir/actions.log"
+mkdir -p "$state_dir"
+
+find_icon() {
+    local candidate
+    for candidate in \
+        "$HOME/.local/share/icons/hicolor/256x256/apps/neovim.png" \
+        /usr/share/icons/Papirus/64x64/apps/dialog-information.svg \
+        /usr/share/icons/Papirus-Dark/64x64/apps/dialog-information.svg \
+        /usr/share/icons/Adwaita/48x48/status/dialog-information-symbolic.symbolic.png \
+        /usr/share/pixmaps/debian-logo.png
+    do
+        [[ -r "$candidate" ]] && {
+            printf '%s\n' "$candidate"
+            return 0
+        }
+    done
+    return 1
+}
+
+notify-send -u low -a dunst-test "Dunst low" "Low urgency color and timeout"
+sleep 1
+
+notify-send -u normal -a dunst-test "Dunst normal" "Normal urgency color and timeout"
+sleep 1
+
+notify-send -u critical -a dunst-test "Dunst critical" "Critical urgency should stay until dismissed"
+sleep 1
+
+if icon=$(find_icon); then
+    notify-send -u normal -a dunst-test -i "$icon" \
+        -h "string:image-path:$icon" \
+        "Dunst image" "Icon/image rendering test"
+    sleep 1
+else
+    notify-send -u normal -a dunst-test "Dunst image" "No readable test icon found"
+fi
+
+notify-send -u normal -a dunst-test-handler \
+    "Dunst handler" "This should be written to $state_dir/notifications.log"
+sleep 1
+
+(
+    action=$(
+        notify-send -u normal -a dunst-test \
+            -A default="Open default" \
+            -A dismiss="Dismiss" \
+            -A later="Later" \
+            "Dunst action" "Click an action or left-click the notification" \
+            2>/dev/null || true
+    )
+    printf '%s\t%s\n' "$(date --iso-8601=seconds)" "${action:-closed}" >> "$action_log"
+) &
+
+printf 'Sent dunst tests. Action result will be logged to %s\n' "$action_log"

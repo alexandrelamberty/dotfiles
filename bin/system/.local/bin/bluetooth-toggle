@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Connect a paired Bluetooth device, or disconnect it when it is connected.
+
+set -euo pipefail
+
+[[ $# -eq 1 && $1 != -* ]] || { printf 'Usage: %s ADDRESS\n' "${0##*/}" >&2; exit 2; }
+
+action=connect
+if "$HOME/.local/bin/bluetooth-list" | grep -q "^$1"$'\tconnected\t'; then
+  action=disconnect
+fi
+timeout 5 bluetoothctl power on >/dev/null
+timeout 20 bluetoothctl "$action" "$1"

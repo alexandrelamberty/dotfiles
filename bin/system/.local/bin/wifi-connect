@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Connect to a Wi-Fi network. nmcli asks for the password if it needs one.
+#
+# Another program can write the password to standard input. It is never an
+# argument, because every user can read the arguments of a running program.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s <network>\n' "${0##*/}"
+}
+
+case ${1:-} in
+  -h|--help) usage; exit 0 ;;
+esac
+[[ $# -eq 1 && -n $1 ]] || { usage >&2; exit 2; }
+
+exec nmcli --ask device wifi connect "$1"

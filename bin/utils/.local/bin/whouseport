@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# whouseport
+#
+# Find a process listening on a particular port
+#
+# Dependencies:
+#   - netstat
+#
+# Usage: whouseport [-p, --port <port_number>]
+#
+# Options:
+#   -h, --help    Show this help message and exit
+#   -p, --port    The port number to search for
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+netstat -tulpn | grep :"$1"

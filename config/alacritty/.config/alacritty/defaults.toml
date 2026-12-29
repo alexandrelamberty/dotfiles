@@ -1,0 +1,3 @@
+# Values a device may override in local.toml
+[font]
+size = 12

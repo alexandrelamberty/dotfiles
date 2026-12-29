@@ -1,0 +1,7 @@
+color normal #263238 default
+color indicator #6182b8 #fafafa
+color status #6182b8 #fafafa
+color error #e53935 default
+color message #91b859 default
+color index #263238 default
+color index_subject #6182b8 default

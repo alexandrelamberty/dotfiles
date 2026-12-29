@@ -1,0 +1,4 @@
+! xterm defaults.
+XTerm*faceName: Iosevka Nerd Font Mono
+XTerm*faceSize: 8
+XTerm*saveLines: 10000

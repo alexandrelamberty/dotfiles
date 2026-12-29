@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Print "muted" while the microphone is muted, and nothing otherwise.
+
+set -euo pipefail
+
+# LC_ALL, because pactl translates its answer.
+if [[ $(LC_ALL=C pactl get-source-mute @DEFAULT_SOURCE@) == *yes* ]]; then
+  printf 'muted\n'
+fi

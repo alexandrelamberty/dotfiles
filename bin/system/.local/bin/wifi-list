@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# List the Wi-Fi networks in range, one per line: security, tab, name.
+# The security of an open network is "--". Hidden networks are left out.
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+  printf 'Usage: %s\n' "${0##*/}"
+  [[ $1 == -h || $1 == --help ]] && exit 0
+  exit 2
+fi
+
+# nmcli -t separates fields with ":" and writes ":" and "\" in a name as "\:"
+# and "\\". The security comes first because it never holds either.
+nmcli -t -f SECURITY,SSID device wifi list | awk '
+  {
+    at = index($0, ":")
+    security = substr($0, 1, at - 1)
+    escaped = substr($0, at + 1)
+    name = ""
+    for (i = 1; i <= length(escaped); i++) {
+      character = substr(escaped, i, 1)
+      if (character == "\\") character = substr(escaped, ++i, 1)
+      name = name character
+    }
+    if (name != "" && !seen[name]++) print (security == "" ? "--" : security) "\t" name
+  }'

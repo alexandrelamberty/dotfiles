@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# List available system package updates without changing the system.
+#
+# --count prints only their number, and nothing when there are none.
+
+set -euo pipefail
+
+if [[ ${1:-} == --count ]]; then
+  # One line per package: "name/suite ..." from apt, "name old -> new" from
+  # checkupdates, "name.arch version repository" from dnf. Other lines are titles.
+  count=$("$0" 2>/dev/null | grep -cE '^[^ ]+/|->|^[^ ]+\.[^ ]+ +[^ ]+ +[^ ]+$' || true)
+  ((count == 0)) || printf '%s\n' "$count"
+  exit 0
+fi
+
+if command -v checkupdates >/dev/null 2>&1; then
+  checkupdates || {
+    status=$?
+    [[ $status -eq 2 ]] && exit 0
+    exit "$status"
+  }
+elif command -v apt >/dev/null 2>&1; then
+  apt list --upgradable
+elif command -v dnf >/dev/null 2>&1; then
+  dnf check-update || {
+    status=$?
+    [[ $status -eq 100 ]] && exit 0
+    exit "$status"
+  }
+else
+  printf 'Error: no supported package manager was found.\n' >&2
+  exit 1
+fi

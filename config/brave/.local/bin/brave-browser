@@ -1,0 +1,3 @@
+#!/bin/sh
+# Brave does not find the keyring by itself outside GNOME and KDE.
+exec /usr/bin/brave-browser-stable --password-store=gnome-libsecret "$@"

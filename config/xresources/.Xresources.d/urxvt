@@ -1,0 +1,4 @@
+! urxvt defaults; colors are inherited from the shared Xresources palette.
+URxvt*scrollBar: false
+URxvt*internalBorder: 8
+URxvt*saveLines: 10000

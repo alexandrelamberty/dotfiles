@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Stop a commit that would add private data. install.sh turns this on.
+
+set -euo pipefail
+
+stop() { printf 'Commit stopped: %s\n' "$1" >&2; exit 1; }
+
+command -v gitleaks >/dev/null || stop 'gitleaks is not installed, so private data cannot be found'
+gitleaks protect --staged --verbose --redact --no-banner || stop 'gitleaks found private data, see above'
+
+# More patterns, one regular expression per line. They are private themselves.
+file=$HOME/.config/secrets/private-patterns
+[[ -r $file ]] || exit 0
+patterns=$(grep -vE '^[[:space:]]*(#|$)' "$file") || exit 0
+
+matches() { grep -qE -f <(printf '%s\n' "$patterns") <<< "$1"; }
+status=0
+matches '' 2>/dev/null || status=$?
+((status < 2)) || stop "a pattern in $file is not valid"
+
+# Only the names, because the matching text is private.
+found=()
+while IFS= read -r -d '' name; do
+  added=$(git diff --cached --unified=0 --no-color --no-ext-diff -- "$name" | sed -n '/^@@/,$ s/^+//p')
+  if matches "$added"; then found+=("$name"); fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+((${#found[@]} == 0)) || stop "these files match $file: ${found[*]}"

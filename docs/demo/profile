@@ -1,0 +1,17 @@
+# What the demo desktop links into its own home folder.
+bin/dev
+bin/files
+bin/git
+bin/i3
+bin/system
+bin/tmux
+config/alacritty
+config/fzf
+config/i3
+config/nvim
+config/polybar
+config/ranger
+config/rofi
+config/tmux
+config/zsh
+data/icons

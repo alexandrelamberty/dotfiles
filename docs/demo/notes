@@ -1,0 +1,17 @@
+# The notes on the pictures, one per line:
+# picture | tool | colour | left top width | hint | keys
+#
+# colour is a name in themes/<theme>/polybar.ini. The descriptions of the keys
+# come from the configuration files, so a key that no longer exists stops the
+# drawing. For Polybar, which has no keys, name the description itself.
+
+desktop | i3      | green     | 24 150 370  | Mod+F1 lists all      | Mod+Return, Mod+h, Mod+Shift+h, Mod+f, Mod+Shift+x
+desktop | Tmux    | highlight | 24 500 345  | Ctrl+Space, then      | Space, H, V, g, Ctrl+r
+desktop | Ranger  | orange    | 1236 190 340 | opens with Mod+o     | Ctrl+f, dT
+desktop | FZF     | warn      | 1230 470 345 | Alt+Space lists all  | Ctrl+T, Ctrl+G, Ctrl+R, Alt+R
+desktop | Polybar | secondary | 580 735 450 | works with the mouse  | Logo: run a system command, Bell: read past notifications, Clock: open the calendar
+rofi    | Rofi    | secondary | 1130 240 440 | Ctrl+Tab: next menu  | Mod+d, Mod+Shift+d, Mod+w, Mod+s, Mod+t, Mod+Tab
+tmux    | Tmux    | highlight | 1190 90 385 | Ctrl+Space, then      | Space, s, Ctrl+r, r, g, u, t
+fzf     | FZF     | warn      | 24 420 370  | in the shell          | Ctrl+T, Ctrl+G, Ctrl+R, Alt+R, Alt+G
+files   | Neovim  | red       | 24 480 340  | Space shows the menu  | Space e, Space f f, Space T, Space g g, Space l r
+files   | Ranger  | orange    | 1226 500 350 | opens with Mod+o     | Ctrl+f, dT

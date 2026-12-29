@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Sign a PDF with a signature image
+#
+# Usage: signpdf -document Doc.pdf -offset "-10cm -10cm" -page 1 -n Doc_signed.pdf
+#
+# References:
+#  - https://gist.github.com/chrpinedo/a2a2af757e96aec0d6f69d707629a01a
+#  - https://superuser.com/questions/452759/how-to-add-a-picture-onto-an-existing-pdf-file
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+signature=~/documents/signature/signature.pdf
+suffix='_signed'
+
+# Check dependencies
+dependencies="pdfjam convert pdftk"
+for dep in $dependencies; do
+	if ! [ -x "$(command -v $dep)" ]; then
+		echo 'Error: '$dep' is not installed.' >&2
+		echo 'Signpdf requires the following dependencies: '$dependencies
+		exit 1
+	fi
+done
+
+# Parse arguments
+while getopts d:o:p:n: option; do
+  case "${option}" in
+  d) DOCUMENT=${OPTARG} ;;
+  o) OFFSET=${OPTARG} ;;
+  p) PAGE=${OPTARG} ;;
+  n) NAME=${OPTARG} ;;
+  esac
+done
+
+# Check if arguments are missing
+if [ -z "$DOCUMENT" ] || [ -z "$OFFSET" ] || [ -z "$PAGE" ] || [ -z "$NAME" ]; then
+	echo "Usage: signpdf -document Doc.pdf -offset \"-10cm -10cm\" -page 1 -n Doc_signed.pdf"
+	exit 1
+fi
+
+# Create the template signature page
+pdfjam --paper 'a4paper' --scale 0.3 --offset '-4cm +8cm' --outfile _stamp.pdf $signature >/dev/null 2>&1
+
+# Create blank A4 page
+convert xc:none -page A4 _blank.pdf
+
+# Add the blank page to the template
+# pdftk A=_stamp.pdf B=_blank.pdf cat B1 A1 output _multistamp.pdf
+pdftk A=_stamp.pdf cat A1 output _multistamp.pdf
+
+# Join the original document with the template
+filename="${DOCUMENT%.*}"
+pdftk $DOCUMENT multistamp _multistamp.pdf output $filename"_signed.pdf"
+
+# rm "_blank.pdf"
+# rm "_stamp.pdf"
+# rm "_multistamp.pdf"
+
+echo "Document $DOCUMENT has been signed. Output file: $filename$suffix.pdf"

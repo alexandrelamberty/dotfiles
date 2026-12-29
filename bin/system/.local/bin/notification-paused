@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Succeed while notifications are paused, and print how many are waiting.
+
+set -euo pipefail
+
+[[ $(dunstctl is-paused) == true ]] || exit 1
+dunstctl count waiting

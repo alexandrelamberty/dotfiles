@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# List the paired Bluetooth devices, one per line: address, tab, "connected" or
+# "disconnected", tab, name.
+
+set -euo pipefail
+
+# Without the Bluetooth service, bluetoothctl waits for ever.
+devices() { timeout 5 bluetoothctl devices "$1"; }
+
+connected=$(devices Connected)
+devices Paired | while read -r kind address name; do
+  [[ $kind == Device ]] || continue
+  state=disconnected
+  [[ $connected != *"$address"* ]] || state=connected
+  printf '%s\t%s\t%s\n' "$address" "$state" "$name"
+done

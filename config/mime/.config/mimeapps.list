@@ -1,0 +1,61 @@
+[Default Applications]
+
+# Documents
+application/pdf=zathura.desktop;
+
+# Images
+image/jpeg=sxiv.desktop;
+image/jpg=sxiv.desktop;
+image/png=sxiv.desktop;
+
+# Web
+text/html=brave-browser.desktop;
+application/xhtml+xml=brave-browser.desktop;
+
+# Mail
+message/rfc822=userapp-Thunderbird.desktop;
+text/calendar=userapp-Thunderbird.desktop;
+
+# Feeds
+application/rss+xml=userapp-Thunderbird.desktop;
+
+# Remote connections
+application/x-remmina=org.remmina.Remmina.desktop;
+
+# Arduino
+text/x-arduino=arduino-arduinoide.desktop;
+
+# URL handlers
+x-scheme-handler/http=brave-browser.desktop;
+x-scheme-handler/https=brave-browser.desktop;
+x-scheme-handler/about=brave-browser.desktop;
+
+x-scheme-handler/mailto=userapp-Thunderbird.desktop;
+x-scheme-handler/mid=userapp-Thunderbird.desktop;
+x-scheme-handler/news=userapp-Thunderbird.desktop;
+x-scheme-handler/nntp=userapp-Thunderbird.desktop;
+x-scheme-handler/feed=userapp-Thunderbird.desktop;
+x-scheme-handler/webcal=userapp-Thunderbird.desktop;
+x-scheme-handler/webcals=userapp-Thunderbird.desktop;
+
+x-scheme-handler/rdp=org.remmina.Remmina.desktop;
+x-scheme-handler/vnc=org.remmina.Remmina.desktop;
+x-scheme-handler/spice=org.remmina.Remmina.desktop;
+x-scheme-handler/remmina=org.remmina.Remmina.desktop;
+x-scheme-handler/codex=chatgpt.desktop
+
+[Added Associations]
+
+application/pdf=zathura.desktop;
+image/jpeg=sxiv.desktop;
+image/jpg=sxiv.desktop;
+image/png=sxiv.desktop;
+
+text/html=brave-browser.desktop;
+application/xhtml+xml=brave-browser.desktop;
+
+message/rfc822=userapp-Thunderbird.desktop;
+text/calendar=userapp-Thunderbird.desktop;
+application/rss+xml=userapp-Thunderbird.desktop;
+
+[Removed Associations]

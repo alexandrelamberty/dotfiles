@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Record the screen in use, with the computer sound and the microphone.
+# screen-record-stop ends the recording and screen-record-status shows its time.
+
+set -euo pipefail
+
+state="${XDG_RUNTIME_DIR:-/run/user/$UID}/screen-record"
+log="$state.log"
+folder="$HOME/videos/recordings"
+
+fail() {
+  printf 'Error: %s\n' "$1" >&2
+  notify-send -u critical 'Screen recording' "$1" || true
+  exit 1
+}
+
+for command in ffmpeg i3-msg jq pactl; do
+  command -v "$command" >/dev/null || fail "$command is not installed."
+done
+[[ -z $("$HOME/.local/bin/screen-record-status") ]] || fail 'A recording is already running.'
+
+# The screen that shows the focused workspace, such as "1920x1080 0,0".
+screen=$(i3-msg -t get_workspaces | jq -r '.[] | select(.focused) | .output')
+read -r size position < <(i3-msg -t get_outputs | jq -r --arg name "$screen" \
+  '.[] | select(.name == $name) | .rect | "\(.width)x\(.height) \(.x),\(.y)"') || fail 'The screen was not found.'
+
+speakers=$(pactl get-default-sink) || fail 'The sound server does not answer.'
+speakers+=.monitor
+microphone=$(pactl get-default-source)
+sound=(-thread_queue_size 1024 -f pulse -i "$speakers")
+mix='[1:a]anull[sound]'
+# Without a microphone, the default source is the sound of the speakers.
+if [[ $microphone != *.monitor ]]; then
+  sound+=(-thread_queue_size 1024 -f pulse -i "$microphone")
+  mix='[1:a][2:a]amix=inputs=2:duration=longest:normalize=0[sound]'
+fi
+
+mkdir -p "$folder"
+file="$folder/$(date +%Y-%m-%d-%H%M%S).mkv"
+
+# The video format needs an even width and height.
+ffmpeg -hide_banner -loglevel warning -nostdin \
+  -thread_queue_size 1024 -f x11grab -framerate 30 -video_size "$size" -i "$DISPLAY+$position" \
+  "${sound[@]}" \
+  -filter_complex "[0:v]crop=trunc(iw/2)*2:trunc(ih/2)*2[video];$mix" -map '[video]' -map '[sound]' \
+  -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac \
+  "$file" </dev/null >"$log" 2>&1 &
+pid=$!
+
+# ffmpeg stops at once when it cannot open the screen or the sound.
+sleep 1
+kill -0 "$pid" 2>/dev/null || fail "ffmpeg stopped: $(tail -n 1 "$log")"
+printf '%s\n%s\n' "$pid" "$file" >"$state"

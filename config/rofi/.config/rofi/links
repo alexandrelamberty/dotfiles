@@ -1,0 +1,15 @@
+# Web pages for the Rofi "links" menu, one per line:
+# group | name | address | icon
+#
+# icon is optional. Without it, the page gets the icon of its group.
+# Private pages, such as the group lan, go to ~/.config/secrets/rofi-links.
+
+web | ChatGPT                   | https://chat.openai.com                    | chatgpt
+web | Gemini                    | https://gemini.google.com                  | gemini
+web | GitHub                    | https://github.com                         | github
+web | Grok                      | https://grok.com                           | grok
+web | NotebookLM                | https://notebooklm.google.com              | notebooklm
+web | WhatsApp Web              | https://web.whatsapp.com                   | whatsapp-web
+web | YouTube                   | https://www.youtube.com                    | youtube
+web | YouTube: Explore          | https://www.youtube.com/feed/explore       | youtube
+web | YouTube: Subscriptions    | https://www.youtube.com/feed/subscriptions | youtube

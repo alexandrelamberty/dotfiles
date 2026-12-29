@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# List the hosts named in ~/.ssh/config and the files it includes.
+
+set -euo pipefail
+shopt -s nullglob
+
+if [[ $# -gt 0 ]]; then
+  printf 'Usage: %s\n' "${0##*/}"
+  [[ $1 == -h || $1 == --help ]] && exit 0
+  exit 2
+fi
+
+# Print the names in one file. SSH also stops at 16 levels of Include.
+list_hosts() {
+  local file=$1 depth=$2 line keyword word included
+  local -a words
+  [[ -f $file && -r $file && $depth -le 16 ]] || return 0
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    # "Keyword value", "Keyword=value"; a value may have double quotes.
+    [[ $line =~ ^[[:space:]]*([[:alpha:]]+)([[:space:]]*=|[[:space:]])[[:space:]]*(.*)$ ]] || continue
+    keyword=${BASH_REMATCH[1],,}
+    line=${BASH_REMATCH[3]%$'\r'}
+    [[ $keyword == host || $keyword == include ]] || continue
+
+    words=()
+    while [[ $line =~ ^[[:space:]]*(\"([^\"]*)\"|([^[:space:]#][^[:space:]]*))(.*)$ ]]; do
+      words+=("${BASH_REMATCH[2]}${BASH_REMATCH[3]}")
+      line=${BASH_REMATCH[4]}
+    done
+
+    for word in "${words[@]}"; do
+      if [[ $keyword == host ]]; then
+        [[ -z $word || $word == *[*?!]* ]] || printf '%s\n' "$word"
+        continue
+      fi
+      case $word in
+        '~/'*) word=$HOME/${word#'~/'} ;;
+        /*) ;;
+        *) word=$HOME/.ssh/$word ;;
+      esac
+      # Expand the pattern, but do not split a path that has spaces.
+      local IFS=
+      # shellcheck disable=SC2086
+      for included in $word; do
+        list_hosts "$included" $((depth + 1))
+      done
+    done
+  done < "$file"
+}
+
+list_hosts "$HOME/.ssh/config" 0 | sort -u

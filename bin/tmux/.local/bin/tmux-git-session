@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Open the Tmux session of a Git repository. A new session gets one window for
+# the repository and one for each submodule, with their README in the editor.
+
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s [path]\n' "${0##*/}"
+}
+
+case ${1:-} in
+  -h|--help) usage; exit 0 ;;
+esac
+[[ $# -le 1 ]] || { usage >&2; exit 2; }
+
+path=${1:-$PWD}
+root=$(git -C "$path" rev-parse --show-toplevel 2>/dev/null) || {
+  printf 'Error: %s is not in a Git repository.\n' "$path" >&2
+  exit 1
+}
+
+# "=" asks for this exact name, not for one that starts with it. Tmux replaces
+# "." and ":" in a session name.
+clean() { printf '%s' "${1//[.:]/_}"; }
+folder_of() { tmux display-message -p -t "=$1:" '#{session_path}' 2>/dev/null; }
+
+name=$(clean "${root##*/}")
+if folder=$(folder_of "$name") && [[ -n $folder && $folder != "$root" ]]; then
+  # Another folder has this name, so add the name of the parent folder.
+  parent=${root%/*}
+  name=$(clean "${parent##*/}-${root##*/}")
+fi
+
+# Open the README of a folder in the editor of a window, if there is one.
+add_readme() {
+  [[ ! -f $2/README.md ]] || tmux send-keys -t "$1" "${EDITOR:-vi} README.md" Enter
+}
+
+if ! tmux has-session -t "=$name:" 2>/dev/null; then
+  window=$(tmux new-session -d -P -F '#{window_id}' -s "$name" -c "$root" -n "${root##*/}")
+  add_readme "$window" "$root"
+  # The second field of a line is the path; it may contain spaces.
+  git -C "$root" submodule status | sed -E 's/^.[0-9a-f]+ //; s/ \([^()]*\)$//' | while IFS= read -r module; do
+    window=$(tmux new-window -d -P -F '#{window_id}' -t "=$name:" -n "${module##*/}" -c "$root/$module")
+    add_readme "$window" "$root/$module"
+  done
+fi
+
+exec tmux-attach-session "$name"

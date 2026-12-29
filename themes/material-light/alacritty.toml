@@ -1,0 +1,28 @@
+# Colors (Material Light Theme)
+
+# Default colors
+[colors.primary]
+background = '#FAFAFA'
+foreground = '#4A4A4A'
+
+# Normal colors
+[colors.normal]
+black   = '#000000'
+red     = '#E53935'
+green   = '#91B859'
+yellow  = '#F7B93E'
+blue    = '#6182B8'
+magenta = '#FF2C83'
+cyan    = '#39ADB5'
+white   = '#A0A0A0'
+
+# Bright colors
+[colors.bright]
+black   = '#4A4A4A'
+red     = '#E53935'
+green   = '#91B859'
+yellow  = '#F7B93E'
+blue    = '#6182B8'
+magenta = '#FF2C83'
+cyan    = '#39ADB5'
+white   = '#FFFFFF'

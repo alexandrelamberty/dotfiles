@@ -1,0 +1,7 @@
+color normal #383a42 default
+color indicator #4078f2 #fafafa
+color status #4078f2 #fafafa
+color error #e45649 default
+color message #50a14f default
+color index #383a42 default
+color index_subject #4078f2 default

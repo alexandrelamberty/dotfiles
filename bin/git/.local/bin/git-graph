@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Clone GitHub repository
+
+# This script clones a GitHub repository into the current directory.
+# It requires the repository name as an argument, in the format 'owner/repo'.
+#
+# Usage: clone-github-repo -r <NAME>
+#
+# Options:
+#   -r, --repository <NAME>: Specify the GitHub repository in the format 'owner/repo'.
+#
+# Examples: clone-github-repo -r acme/repo
+#
+# Dependencies:
+#   - git: Git (https://git-scm.com/)
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Function to display usage instructions
+usage() {
+    echo "Usage: $(basename "$0") -r <repository>"
+    echo "Clone GitHub repository."
+    echo "Options:"
+    echo "  -r, --repository <repository>   Specify the repository in the format 'owner/repo'."
+}
+
+# Check if help option requested
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+git log --graph --color=always \
+--format="%C(auto)%h%d %s %C(black)%C(bold)%cr" "$@"

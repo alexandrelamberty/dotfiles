@@ -1,0 +1,29 @@
+# Stow Configuration Ignore List
+
+# <https://www.gnu.org/software/stow/manual/stow.html#Resource-Files>
+
+# <https://www.gnu.org/software/stow/manual/stow.html#Ignore-Lists>
+
+# <https://www.gnu.org/software/stow/manual/html_node/Types-And-Syntax-Of-Ignore-Lists.html>
+
+RCS
+.+,v
+
+CVS
+\.\#.+       # CVS conflict files / emacs lock files
+\.cvsignore
+
+\.svn
+_darcs
+\.hg
+
+\.git
+\.gitignore
+
+.+~          # emacs backup files
+\#.*\#       # emacs autosave files
+
+^/install.sh
+^/README.*
+^/LICENSE.*
+^/COPYING

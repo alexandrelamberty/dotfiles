@@ -1,0 +1,7 @@
+color background color66 color230
+color listnormal color66 color230
+color listnormal_unread color100 color230
+color listfocus color230 color32
+color listfocus_unread color230 color32
+color info color66 color254
+color article color66 color230

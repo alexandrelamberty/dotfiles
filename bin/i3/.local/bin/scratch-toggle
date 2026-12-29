@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# usage: scratch-toggle <mark> <commande...>
+mark="$1"; shift
+if i3-msg -t get_marks | grep -q "\"$mark\""; then
+    i3-msg "[con_mark=\"^$mark\$\"] scratchpad show" >/dev/null
+else
+    "$@" &
+fi

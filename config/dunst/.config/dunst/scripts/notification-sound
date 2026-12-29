@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Play a short notification sound with graceful fallbacks.
+
+set -euo pipefail
+
+urgency=${DUNST_URGENCY:-${1:-NORMAL}}
+appname=${DUNST_APP_NAME:-${2:-}}
+summary=${DUNST_SUMMARY:-${3:-}}
+body=${DUNST_BODY:-${4:-}}
+
+[[ ${DUNST_SOUND:-1} == 0 ]] && exit 0
+
+case "$urgency" in
+    LOW) exit 0 ;;
+    CRITICAL) event=dialog-error ;;
+    *) event=message-new-instant ;;
+esac
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dunst"
+stamp_file="$state_dir/last-sound"
+mkdir -p "$state_dir"
+
+min_interval=${DUNST_SOUND_MIN_INTERVAL:-1}
+now=$(date +%s)
+last=0
+[[ -r "$stamp_file" ]] && read -r last < "$stamp_file" || true
+if [[ $last =~ ^[0-9]+$ ]] && (( now - last < min_interval )); then
+    exit 0
+fi
+printf '%s\n' "$now" > "$stamp_file"
+
+sound_dir="${XDG_DATA_HOME:-$HOME/.local/share}/sounds"
+case "$event" in
+    dialog-error)
+        candidates=(
+            "$sound_dir/eevos/critical.oga"
+            "$sound_dir/eevos/critical.wav"
+            /usr/share/sounds/freedesktop/stereo/dialog-error.oga
+            /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga
+        )
+        ;;
+    *)
+        candidates=(
+            "$sound_dir/eevos/notification.oga"
+            "$sound_dir/eevos/notification.wav"
+            /usr/share/sounds/freedesktop/stereo/message-new-instant.oga
+            /usr/share/sounds/freedesktop/stereo/complete.oga
+        )
+        ;;
+esac
+
+if command -v canberra-gtk-play >/dev/null 2>&1; then
+    canberra-gtk-play --id "$event" --description "$summary" >/dev/null 2>&1 && exit 0
+fi
+
+for sound in "${candidates[@]}"; do
+    [[ -r "$sound" ]] || continue
+    if command -v paplay >/dev/null 2>&1; then
+        paplay "$sound" >/dev/null 2>&1 && exit 0
+    elif command -v pw-play >/dev/null 2>&1; then
+        pw-play "$sound" >/dev/null 2>&1 && exit 0
+    elif command -v play >/dev/null 2>&1; then
+        play -q "$sound" >/dev/null 2>&1 && exit 0
+    fi
+done
+
+# Last resort: a terminal bell if dunst was launched from an audible session.
+printf '\a' >/dev/null

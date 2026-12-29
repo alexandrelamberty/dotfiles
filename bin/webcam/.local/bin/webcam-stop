@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Stop the webcam preview started by show-webcam.
+
+set -euo pipefail
+
+pid_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/dotfiles-webcam.pid"
+[[ -r $pid_file ]] || exit 0
+
+read -r pid < "$pid_file"
+if [[ $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+  kill "$pid"
+fi
+rm -f "$pid_file"

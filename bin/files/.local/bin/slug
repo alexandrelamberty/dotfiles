@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Create a URL slug for a given string.
+#
+# Usage: slug [-s, --string <STRING>]
+# 
+# Options:
+#   -h, --help   Show this help text
+#   -s, --string <STRING>  The string to slugify
+#
+# Example: slug "Hello, World!"
+#   => hello-world
+#
+# References:
+#   - https://gist.github.com/oneohthree/f528c7ae1e701ad990e6
+#
+# Author: Alexandre Lamberty <mail@alexandrelamberty.com>
+# Copyright (c) 2024 Alexandre Lamberty <https://alexandrelamberty.com/>
+# License: MIT
+# Version: 0.0.1
+
+# Convert string to ASCII
+# FIXME: upper, lower
+echo "$@" | iconv -t ascii//TRANSLIT | sed -E 's/[~\^]+//g' | sed -E 's/[^a-zA-Z0-9]+/-/g' | sed -E 's/^-+\|-+$//g' | sed -E 's/^-+//g' | sed -E 's/-+$//g' | tr '[:upper:]' '[:lower:]'

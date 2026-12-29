@@ -1,0 +1,4 @@
+^/README.*
+^/bootstrap-plugins\.sh
+\.gitignore
+^/\.git$

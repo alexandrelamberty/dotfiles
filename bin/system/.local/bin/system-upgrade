@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Upgrade installed packages with the detected system package manager.
+
+set -euo pipefail
+
+if command -v pacman >/dev/null 2>&1; then
+  exec sudo pacman -Syu
+elif command -v apt >/dev/null 2>&1; then
+  sudo apt update
+  exec sudo apt upgrade
+elif command -v dnf >/dev/null 2>&1; then
+  exec sudo dnf upgrade
+else
+  printf 'Error: no supported package manager was found.\n' >&2
+  exit 1
+fi

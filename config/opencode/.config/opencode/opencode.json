@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "llamacpp/qwen3.5",
+  "provider": {
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp (local)",
+      "options": {
+        "baseURL": "{env:LLAMACPP_URL}"
+      },
+      "models": {
+        "qwen3.5": {
+          "name": "Qwen3.5 4B Q5_K_M",
+          "tool_call": true,
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "life": {
+      "type": "local",
+      "command": ["life", "mcp"],
+      "enabled": true
+    }
+  }
+}

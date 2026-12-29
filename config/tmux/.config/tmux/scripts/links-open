@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Choose a link that is visible in the current pane, then open or copy it.
+
+set -euo pipefail
+
+pane=$(tmux display-message -p '#{pane_id}')
+# The newest link comes first. A link does not end with punctuation.
+links=$(tmux capture-pane -p -J -t "$pane" | grep -oE "(https?|ftp|file)://[^][:space:]<>\"'\`]+" \
+  | sed -E 's/[.,;:!?)}]+$//' | tac | awk '!seen[$0]++') || true
+[[ -n $links ]] || {
+  printf 'No links are visible in this pane.\n' >&2
+  exit 1
+}
+
+choice=$(fzf-menu --prompt='link❯ ' --header='Enter opens it   Alt-Enter copies it' --expect=alt-enter <<< "$links") || exit
+link=${choice#*$'\n'}
+if [[ ${choice%%$'\n'*} == alt-enter ]]; then
+  # The copy runs in the Tmux server, so it does not end with the popup.
+  printf '%s' "$link" | tmux load-buffer -
+  tmux run-shell -b "tmux save-buffer - | ~/.config/tmux/scripts/copy-selection"
+else
+  setsid -f xdg-open "$link" >/dev/null 2>&1
+fi

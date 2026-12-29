@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The scratch session, for the popup of prefix t. It keeps running when the popup
+# closes.
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: ${0##*/}           open the scratch session, in the popup
+       ${0##*/} --guard   keep every other terminal out of it
+USAGE
+}
+
+# Tmux may choose the scratch session when it closes another one or goes to the
+# next one. Send those terminals to the session used last, and close the scratch
+# session when it is the only one left.
+guard() {
+  local last popup client
+  tmux has-session -t '=scratch:' 2>/dev/null || return 0
+  last=$(tmux list-sessions -f '#{!=:#{session_name},scratch}' -F '#{session_last_attached} #{session_name}' | sort -n | tail -n 1)
+  last=${last#* }
+  if [[ -z $last ]]; then
+    tmux kill-session -t '=scratch:'
+    return
+  fi
+  popup=$(tmux show-option -gqv @scratch-client)
+  tmux list-clients -t '=scratch:' -F '#{client_tty}' | while IFS= read -r client; do
+    [[ $client == "$popup" ]] || tmux switch-client -c "$client" -t "=$last:"
+  done
+}
+
+case ${1:-} in
+  '') ;;
+  --guard) guard; exit ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+tmux set-option -g @scratch-client "$(tty)"
+socket=${TMUX%%,*}
+unset TMUX TMUX_PANE
+# It has no status line, and closing it closes the popup, not another session.
+exec tmux -S "$socket" new-session -A -s scratch ';' set-option status off ';' set-option detach-on-destroy on

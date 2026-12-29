@@ -1,0 +1,29 @@
+# FZF tools for the Alt-Space menu, one per line:
+# group | name | key | run
+#
+# key is only shown: the direct key, the alias, or both. run is a Zsh widget that
+# inserts into the command line, or a command that runs on its own.
+
+files   | Insert a file path                 | Ctrl-T        | fzf-file-widget
+files   | Go to a folder                     | Ctrl-G, fcd   | fzf-cd
+files   | Browse files in Ranger             | Ctrl-F        | ranger-cd
+files   | Search text as you type            | Alt-R, frg    | fzf-rg
+files   | Search text for one word           | fzf-search    | fzf-search
+git     | Insert paths of repository files   | Alt-G         | fzf-git-files-widget
+git     | Switch branch                      | fgb           | fzf-git-branch
+git     | Print the hash of a commit         | fgl           | fzf-git-log
+project | Run a Make, npm or Taskfile action | pa            | project-run
+shell   | Insert a command from the history  | Ctrl-R        | fzf-history-widget
+shell   | Read a manual page                 | Alt-M, fman   | fzf-man
+shell   | Choose a theme                     | theme         | theme
+tmux    | Open, create or close a session    | Alt-T, ftmux  | fzf-tmux-session
+tmux    | Close a session                    | tmks          | tmux-kill-session
+tmux    | Open this repository as a session  | tmgs          | tmux-git-session
+network | Connect to an SSH host             | Alt-S, fssh   | fzf-ssh
+network | Connect to a Wi-Fi network         | Alt-W         | fzf-wifi
+system  | Stop a process                     | Alt-K, fps    | fzf-ps
+system  | Insert a service name              | Alt-Y, fsu    | fzf-systemd-widget
+system  | Insert a drive, with its details   | Alt-D         | fzf-drives-widget
+devops  | Insert a Docker container ID       | Alt-O         | fzf-docker-widget
+devops  | Insert a Kubernetes context        | Alt-X         | fzf-kube-context-widget
+devops  | Switch the Kubernetes context      | fkc           | fzf-kube-use-context

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Open exactly one URL in app mode when using a Chromium-compatible browser.
+
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  printf 'Usage: %s URL\n' "${0##*/}" >&2
+  exit 2
+fi
+
+readonly URL=$1
+readonly BROWSER_COMMAND=${BROWSER:-brave-browser}
+
+if [[ -n $BROWSER_COMMAND ]]; then
+  readonly BROWSER_NAME=${BROWSER_COMMAND##*/}
+  case $BROWSER_NAME in
+    brave|brave-browser|google-chrome|google-chrome-stable|chromium|chromium-browser)
+      command -v "$BROWSER_COMMAND" >/dev/null 2>&1 || {
+        printf 'Error: browser not found: %s\n' "$BROWSER_COMMAND" >&2
+        exit 1
+      }
+      exec "$BROWSER_COMMAND" --app="$URL"
+      ;;
+    *)
+      command -v "$BROWSER_COMMAND" >/dev/null 2>&1 || {
+        printf 'Error: browser not found: %s\n' "$BROWSER_COMMAND" >&2
+        exit 1
+      }
+      exec "$BROWSER_COMMAND" "$URL"
+      ;;
+  esac
+fi
+
+exec xdg-open "$URL"

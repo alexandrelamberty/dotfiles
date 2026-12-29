@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Turn the sound on and raise the volume by 5%, up to 100%. pactl alone would go
+# further, which distorts the sound. A volume already above 100% is left as it is.
+
+set -euo pipefail
+
+pactl set-sink-mute @DEFAULT_SINK@ 0
+
+# The loudest channel, such as 40 for "40%".
+volume="$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | sort -n | tail -n 1)"
+volume=${volume%\%}
+
+if ((volume <= 95)); then
+  pactl set-sink-volume @DEFAULT_SINK@ +5%
+elif ((volume < 100)); then
+  pactl set-sink-volume @DEFAULT_SINK@ 100%
+fi

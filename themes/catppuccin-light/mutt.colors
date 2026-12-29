@@ -1,0 +1,7 @@
+color normal #4c4f69 default
+color indicator #1e66f5 #eff1f5
+color status #1e66f5 #eff1f5
+color error #d20f39 default
+color message #40a02b default
+color index #4c4f69 default
+color index_subject #1e66f5 default

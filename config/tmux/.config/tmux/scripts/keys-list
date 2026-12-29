@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# List the keys that follow the prefix, with their notes. The chosen key goes to
+# @chosen-key, and tmux.conf presses it once the popup is closed.
+
+set -euo pipefail
+
+tmux set-option -gu @chosen-key
+choice=$(tmux list-keys -N -T prefix -P '' | grep -v '^Space ' | fzf-menu --prompt='key❯ ' --header='Press Ctrl-Space first, then the key. Enter runs it now.') || exit
+key=${choice%% *}
+# Escape what is special between double quotes in a Tmux command.
+# shellcheck disable=SC2001
+tmux set-option -g @chosen-key "$(sed 's/["\\$]/\\&/g' <<< "$key")"

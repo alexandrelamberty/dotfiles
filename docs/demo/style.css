@@ -1,0 +1,26 @@
+* { box-sizing: border-box }
+body { position: relative; margin: 0; overflow: hidden; font-family: "Iosevka Nerd Font Mono"; color: var(--foreground); background: var(--background-alt) }
+body > img { position: absolute; left: 160px; top: 40px; border: 1px solid var(--foreground-alt) }
+
+/* Paper notes: the one place where the flat look does not apply. */
+.note { position: absolute; padding: 14px 18px 14px; font-size: 21px; line-height: 1.25; color: var(--background); box-shadow: 0 10px 20px #0009 }
+.note:nth-of-type(odd) { transform: rotate(-2.2deg) }
+.note:nth-of-type(even) { transform: rotate(1.8deg) }
+.note b { font-size: 29px; line-height: 1 }
+.note i { float: right; padding-top: 7px; font-style: normal; font-size: 18px }
+.note p { display: flex; gap: 12px; margin: 7px 0 0 }
+.note kbd { flex: none; min-width: 126px; font: bold 21px "Iosevka Nerd Font Mono" }
+
+.banner { background: var(--background); border: 1px solid var(--foreground-alt) }
+.banner h1 { position: absolute; left: 70px; top: 80px; margin: 0; font-size: 86px; line-height: 1 }
+.banner em { font-style: normal; color: var(--highlight) }
+.banner p { position: absolute; left: 74px; top: 186px; margin: 0; font-size: 30px; color: var(--foreground-alt) }
+.banner div { position: absolute; right: 80px; top: 62px; display: grid; grid-template-columns: repeat(4, 104px); gap: 14px }
+.banner span { height: 80px; padding: 48px 10px 0; font: bold 21px/1 "Iosevka Nerd Font Mono"; color: var(--background); box-shadow: 0 6px 12px #0009 }
+.banner span:nth-of-type(odd) { transform: rotate(-3deg) }
+.banner span:nth-of-type(even) { transform: rotate(2.5deg) }
+
+.themes { padding: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-content: start }
+.themes figure { margin: 0 }
+.themes img { display: block; width: 100% }
+.themes figcaption { padding-top: 6px; font-size: 24px }
