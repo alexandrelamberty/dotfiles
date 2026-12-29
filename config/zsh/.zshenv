@@ -30,3 +30,8 @@ export GOBIN="${GOBIN:-$XDG_BIN_HOME}"
 export ANDROID_HOME=$HOME/Android/Sdk
 export PATH=$PATH:$ANDROID_HOME/platform-tools
 
+
+# Rust programs, when rustup installed them
+if [[ -r "$HOME/.cargo/env" ]]; then
+  source "$HOME/.cargo/env"
+fi
